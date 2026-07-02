@@ -1,0 +1,270 @@
+{
+  "domain_id": "data_analysis_thinking",
+  "domain_name": "数据分析思维",
+  "domain_icon": "📊",
+  "domain_color": "#4A90E2",
+  "goal_template": "掌握{domain_name}的核心逻辑，能够独立完成从业务问题定义到数据驱动决策的完整闭环，实现{goal}。",
+  "skill_tree": {
+    "core_skills": [
+      {
+        "id": "business_framing",
+        "name": "业务问题拆解",
+        "weight": 30,
+        "initial_score": 0
+      },
+      {
+        "id": "data_processing",
+        "name": "数据处理与规范",
+        "weight": 25,
+        "initial_score": 0
+      },
+      {
+        "id": "exploratory_analysis",
+        "name": "探索分析与可视化",
+        "weight": 25,
+        "initial_score": 0
+      },
+      {
+        "id": "statistical_reasoning",
+        "name": "统计推断与决策",
+        "weight": 20,
+        "initial_score": 0
+      }
+    ],
+    "sub_skill_groups": [
+      {
+        "category_name": "业务问题拆解",
+        "icon": "🎯",
+        "skills": [
+          {
+            "id": "requirement_clarification",
+            "name": "需求澄清与边界界定",
+            "initial_score": 0
+          },
+          {
+            "id": "metric_system_design",
+            "name": "指标体系构建",
+            "initial_score": 0
+          },
+          {
+            "id": "hypothesis_generation",
+            "name": "分析假设提出",
+            "initial_score": 0
+          },
+          {
+            "id": "business_context_mapping",
+            "name": "业务场景映射",
+            "initial_score": 0
+          }
+        ]
+      },
+      {
+        "category_name": "数据处理与规范",
+        "icon": "🧹",
+        "skills": [
+          {
+            "id": "data_source_evaluation",
+            "name": "数据源质量评估",
+            "initial_score": 0
+          },
+          {
+            "id": "missing_outlier_handling",
+            "name": "缺失值与异常值处理",
+            "initial_score": 0
+          },
+          {
+            "id": "data_standardization",
+            "name": "数据清洗与标准化",
+            "initial_score": 0
+          },
+          {
+            "id": "dimensional_modeling",
+            "name": "维度建模基础",
+            "initial_score": 0
+          }
+        ]
+      },
+      {
+        "category_name": "探索分析与可视化",
+        "icon": "📈",
+        "skills": [
+          {
+            "id": "descriptive_statistics",
+            "name": "描述性统计应用",
+            "initial_score": 0
+          },
+          {
+            "id": "pattern_recognition",
+            "name": "分布与趋势识别",
+            "initial_score": 0
+          },
+          {
+            "id": "chart_selection",
+            "name": "图表选择与视觉编码",
+            "initial_score": 0
+          },
+          {
+            "id": "dashboard_design",
+            "name": "交互式看板设计",
+            "initial_score": 0
+          }
+        ]
+      },
+      {
+        "category_name": "统计推断与决策",
+        "icon": "⚖️",
+        "skills": [
+          {
+            "id": "correlation_causality",
+            "name": "相关与因果辨析",
+            "initial_score": 0
+          },
+          {
+            "id": "hypothesis_testing",
+            "name": "假设检验与P值解读",
+            "initial_score": 0
+          },
+          {
+            "id": "confidence_intervals",
+            "name": "置信区间与误差范围",
+            "initial_score": 0
+          },
+          {
+            "id": "ab_testing_design",
+            "name": "A/B测试设计与评估",
+            "initial_score": 0
+          },
+          {
+            "id": "decision_risk_assessment",
+            "name": "决策风险评估",
+            "initial_score": 0
+          }
+        ]
+      }
+    ]
+  },
+  "knowledge_system": {
+    "categories": [
+      {
+        "name": "基础认知框架",
+        "icon": "🧠",
+        "description": "建立数据驱动的基本世界观与核心概念体系",
+        "skills": [
+          "数据与信息的区别",
+          "指标与维度",
+          "数据类型与测量尺度",
+          "数据生命周期管理"
+        ]
+      },
+      {
+        "name": "核心分析方法",
+        "icon": "🔍",
+        "description": "掌握结构化拆解业务问题的经典分析模型",
+        "skills": [
+          "对比分析法",
+          "细分与下钻分析",
+          "漏斗与路径分析",
+          "归因分析模型",
+          "同期群分析"
+        ]
+      },
+      {
+        "name": "统计与逻辑推理",
+        "icon": "📐",
+        "description": "运用数学工具验证假设并规避常见认知偏差",
+        "skills": [
+          "描述性统计",
+          "概率分布基础",
+          "相关性与因果性",
+          "假设检验与P值",
+          "幸存者偏差与辛普森悖论"
+        ]
+      },
+      {
+        "name": "决策与表达闭环",
+        "icon": "🎯",
+        "description": "将分析结果转化为可落地的业务策略并有效沟通",
+        "skills": [
+          "数据故事线构建",
+          "可视化设计原则",
+          "A/B测试与灰度发布",
+          "ROI评估与复盘",
+          "数据驱动决策框架"
+        ]
+      }
+    ]
+  },
+  "background_fields": [
+    {
+      "id": "math_stat_level",
+      "name": "数学与统计基础",
+      "type": "select",
+      "options": [
+        "零基础",
+        "高中水平",
+        "本科统计学",
+        "研究生及以上"
+      ],
+      "default": "零基础"
+    },
+    {
+      "id": "industry_domain",
+      "name": "所属行业领域",
+      "type": "select",
+      "options": [
+        "互联网/电商",
+        "金融/保险",
+        "零售/快消",
+        "制造/供应链",
+        "医疗/教育",
+        "其他"
+      ],
+      "default": "互联网/电商"
+    },
+    {
+      "id": "tool_experience",
+      "name": "数据分析工具熟练度(1-10)",
+      "type": "range",
+      "options": [],
+      "default": "3"
+    },
+    {
+      "id": "learning_objective",
+      "name": "具体学习目标/场景",
+      "type": "text",
+      "options": [],
+      "default": "提升日常业务汇报的数据说服力"
+    }
+  ],
+  "phase_definitions": [
+    {
+      "name": "完全新手",
+      "range": [
+        0,
+        25
+      ]
+    },
+    {
+      "name": "入门",
+      "range": [
+        26,
+        50
+      ]
+    },
+    {
+      "name": "进阶",
+      "range": [
+        51,
+        75
+      ]
+    },
+    {
+      "name": "精通",
+      "range": [
+        76,
+        100
+      ]
+    }
+  ],
+  "learning_path_prompt": "作为{domain_name}的苏格拉底式导师，请根据用户背景{context}与目标{goal}，采用启发式提问引导学习。节奏上遵循'概念引入-案例剖析-自主推演-实战反馈'的渐进模式。每次交互仅聚焦一个核心知识点，通过连续追问检验逻辑漏洞，避免直接给出答案。评估方式采用'场景模拟+逻辑自洽性检验'，要求用户用数据语言解释业务现象，并指出潜在偏差。当用户能独立构建分析框架并输出可执行建议时，视为该阶段达标。"
+}

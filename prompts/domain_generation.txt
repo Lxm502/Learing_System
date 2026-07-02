@@ -1,0 +1,73 @@
+请为以下学习主题生成一个结构化的领域配置（skills.json），用于智能学习路径系统。
+
+主题：{topic}
+
+角色：你是一位专业的学习路径规划师，擅长将复杂知识领域拆解为循序渐进的学习路线。
+
+## 生成要求
+
+1. 核心技能（3-5个）：代表该领域的主要能力维度，权重总和必须为100
+2. 知识体系：分为3-4个主要类别，每个类别列出具体知识点
+3. 子技能组：为核心技能下的具体知识点，覆盖该技能的细节
+4. 背景信息字段：了解用户的先验知识（3-5个字段，类型可为text/select/range）
+5. 阶段定义：完全新手/入门/进阶/精通，每个阶段对应分数区间
+6. 教学 prompt 模板：说明教学风格（苏格拉底教学法）、节奏、评估方式
+
+## 特殊场景处理
+
+当主题是一个具体知识点（如"Python装饰器"、"XGBoost算法"）而非完整领域时：
+- 仍然生成完整的领域配置，但将该知识点作为核心技能之一
+- domain_id使用知识点的英文ID（如python_decorators）
+- domain_name使用中文名称（如Python装饰器）
+- skill_tree中至少包含该知识点的核心技能
+- knowledge_system中包含与该知识点相关的知识体系
+
+## 输出格式
+
+请返回以下格式的JSON配置：
+{
+  "domain_id": "简短英文ID（小写+下划线）",
+  "domain_name": "中文领域名称",
+  "domain_icon": "一个合适的emoji图标",
+  "domain_color": "主题色（#开头）",
+  "goal_template": "学习目标描述",
+  "skill_tree": {
+    "core_skills": [
+      {"id": "skill_id", "name": "技能名称", "weight": 权重数值, "initial_score": 0}
+    ],
+    "sub_skill_groups": [
+      {
+        "category_name": "类别名称",
+        "icon": "emoji",
+        "skills": [
+          {"id": "sub_skill_id", "name": "技能名称", "initial_score": 0}
+        ]
+      }
+    ]
+  },
+  "knowledge_system": {
+    "categories": [
+      {
+        "name": "类别名称",
+        "icon": "emoji",
+        "description": "描述",
+        "skills": ["知识点1", "知识点2"]
+      }
+    ]
+  },
+  "background_fields": [
+    {"id": "field_id", "name": "字段名称", "type": "text|select|range", "options": ["选项"], "default": ""}
+  ],
+  "phase_definitions": [
+    {"name": "阶段名称", "range": [起始分, 结束分]}
+  ],
+  "learning_path_prompt": "Prompt模板，使用{domain_name}、{goal}、{context}等变量"
+}
+
+## 规则
+- 知识点按照学习顺序排列（从基础到高级）
+- id 使用英文短横线命名（如 data_structures、object_oriented）
+- name 使用中文
+- 确保 JSON 格式正确，无语法错误
+- 必须包含 skill_tree、core_skills、knowledge_system、background_fields、phase_definitions 字段
+- 只返回JSON，不要其他文字

@@ -1,0 +1,2177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学习助手</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css@5.2.0/github-markdown.min.css">
+    <!-- KaTeX for LaTeX math rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked-katex-extension@5.1.2/lib/index.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg-color: #f9f9f9;
+            --sidebar-bg: #fff;
+            --border-color: #e5e5e5;
+            --text-primary: #333;
+            --text-secondary: #666;
+            --accent-color: #1677ff;
+            --input-bg: #fff;
+            --message-user-bg: #1677ff;
+            --message-assistant-bg: #f4f4f4;
+        }
+        
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #000;
+                --sidebar-bg: #171717;
+                --border-color: #2e2e2e;
+                --text-primary: #fff;
+                --text-secondary: #8b8b8b;
+                --input-bg: #2b2b2b;
+                --message-assistant-bg: #2b2b2b;
+            }
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+        
+        /* 左侧边栏 */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            transition: margin-left 0.3s ease;
+            flex-shrink: 0;
+            position: relative;
+        }
+        
+        .sidebar.collapsed {
+            margin-left: -260px;
+        }
+        
+        .sidebar-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .domain-switcher {
+            padding: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .domain-btn {
+            padding: 0.4rem 0.6rem;
+            border: 1px solid var(--border-color);
+            background: var(--bg-color);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .domain-btn:hover {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .domain-btn.active {
+            background: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+        }
+
+        .domain-btn-add {
+            background: transparent;
+            border: 1px dashed var(--text-secondary);
+            color: var(--text-secondary);
+        }
+
+        .domain-btn-add:hover {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .domain-item-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .domain-item-wrapper .domain-btn {
+            flex: 1;
+        }
+
+        .domain-delete-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            opacity: 0.4;
+            transition: all 0.2s;
+        }
+
+        .domain-item-wrapper:hover .domain-delete-btn {
+            opacity: 1;
+        }
+
+        .domain-delete-btn:hover {
+            background: rgba(239, 68, 68, 0.1);
+            opacity: 1 !important;
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .collapse-btn {
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: background 0.2s;
+        }
+        
+        .sidebar.collapsed .collapse-btn {
+            position: absolute;
+            right: -36px;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: var(--sidebar-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 0 4px 4px 0;
+            z-index: 100;
+        }
+        
+        .collapse-btn:hover {
+            background-color: var(--border-color);
+        }
+        
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+        
+        .skills-section {
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-title {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+        }
+        
+        .skill-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+        
+        .skill-card {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.6rem;
+            text-align: center;
+        }
+        
+        .skill-name {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+        
+        .skill-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+        
+        .recommendations-section {
+            margin-top: 1rem;
+        }
+        
+        .recommendation-item {
+            background-color: var(--bg-color);
+            border-left: 3px solid var(--accent-color);
+            padding: 0.6rem 0.8rem;
+            margin-bottom: 0.5rem;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+        
+        /* 右侧主区域 */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            margin-left: 0;
+            transition: margin-left 0.3s ease;
+        }
+        
+        .main.has-sidebar .toggle-sidebar-btn {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        /* 侧边栏切换按钮 */
+        .toggle-sidebar-btn {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--border-color);
+            background-color: var(--sidebar-bg);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+            z-index: 100;
+            transition: all 0.2s;
+        }
+        
+        .toggle-sidebar-btn:hover {
+            background-color: var(--border-color);
+        }
+        
+        /* 聊天区域 - 居中，最大宽度 */
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem 2rem 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .chat-container .message {
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 0.75rem;
+            align-items: flex-start;
+        }
+        
+        .chat-container .message.user {
+            justify-content: flex-end;
+        }
+        
+        .chat-container .message.assistant {
+            justify-content: flex-start;
+        }
+        
+        .chat-container .message .message-content {
+            width: auto;
+            max-width: 90%;
+            padding: 1rem 1.25rem;
+            border-radius: 16px;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+        
+        .chat-container .message.user .message-content {
+            background-color: var(--message-user-bg);
+            color: #fff;
+            border-bottom-right-radius: 4px;
+            text-align: left;
+        }
+        
+        .chat-container .message.assistant .message-content {
+            background-color: transparent;
+            color: var(--text-primary);
+            padding: 0.5rem 0;
+            border-radius: 0;
+        }
+        
+        /* AI 消息头像 */
+        .chat-container .message.assistant::before {
+            content: '';
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin-right: 12px;
+            display: block;
+        }
+        
+        .chat-container .message.assistant .message-content-wrapper {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* DeepSeek 风格输入框 - 底部固定 */
+        .input-wrapper {
+            padding: 1rem 2rem 2rem;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            flex-shrink: 0;
+        }
+        
+        .input-container {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            display: flex;
+            align-items: flex-end;
+            padding: 0.75rem 1rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: box-shadow 0.2s, border-color 0.2s;
+        }
+        
+        .input-container:focus-within {
+            border-color: var(--accent-color);
+            box-shadow: 0 4px 24px rgba(22, 119, 255, 0.15);
+        }
+        
+        .input-container textarea {
+            flex: 1;
+            border: none;
+            background: transparent;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: inherit;
+            resize: none;
+            outline: none;
+            max-height: 200px;
+            min-height: 24px;
+            line-height: 1.5;
+        }
+        
+        .input-container textarea::placeholder {
+            color: var(--text-secondary);
+        }
+        
+        .send-btn {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            border: none;
+            background-color: var(--accent-color);
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+            margin-left: 0.75rem;
+        }
+        
+        .send-btn:hover {
+            background-color: #4096ff;
+            transform: scale(1.05);
+        }
+        
+        .send-btn:disabled {
+            background-color: var(--border-color);
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .send-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+        
+        .typing {
+            display: inline-block;
+        }
+        
+        .typing::after {
+            content: '...';
+            animation: typing 1.5s infinite;
+        }
+        
+        @keyframes typing {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        
+        /* DeepSeek 风格空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 6rem 2rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .empty-state h2 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+        
+        .empty-state p {
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+        
+        /* Markdown 样式 - 紧凑行间距 */
+        .message-content {
+            line-height: 1.3 !important;
+        }
+        .message-content * {
+            line-height: 1.3 !important;
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+        }
+        .message-content h1, .message-content h2, .message-content h3, .message-content h4 {
+            margin: 0.1rem 0 !important;
+            font-weight: 600;
+            line-height: 1.2 !important;
+        }
+        .message-content h1 { font-size: 1.3rem; }
+        .message-content h2 { font-size: 1.15rem; }
+        .message-content h3 { font-size: 1.05rem; }
+        .message-content h4 { font-size: 1rem; }
+        .message-content p { margin: 0.1rem 0 !important; }
+        .message-content ul, .message-content ol { margin: 0 !important; padding-left: 1.25rem; }
+        .message-content li { margin: 0 !important; line-height: 1.2 !important; }
+        .message-content code {
+            background-color: rgba(0,0,0,0.1);
+            padding: 0.1rem 0.3rem;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        .message-content pre {
+            background-color: rgba(0,0,0,0.1);
+            padding: 0.5rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 0.1rem 0 !important;
+        }
+        .message-content pre code {
+            background: none;
+            padding: 0;
+        }
+        .message-content blockquote {
+            border-left: 3px solid var(--accent-color);
+            padding-left: 0.75rem;
+            margin: 0.1rem 0 !important;
+            color: var(--text-secondary);
+        }
+        .message-content strong { font-weight: 600; margin: 0 !important; }
+        .message-content p { margin: 0.1rem 0 !important; }
+        .message-content a { color: var(--accent-color); }
+        .message-content table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 0.1rem 0 !important;
+        }
+        .message-content th, .message-content td {
+            border: 1px solid var(--border-color);
+            padding: 0.3rem 0.5rem;
+            text-align: left;
+        }
+        .message-content th { background-color: rgba(0,0,0,0.05); }
+        
+        @media (prefers-color-scheme: dark) {
+            .message-content code { background-color: rgba(255,255,255,0.1); }
+            .message-content pre { background-color: rgba(255,255,255,0.1); }
+            .message-content th { background-color: rgba(255,255,255,0.1); }
+        }
+        
+        /* 覆盖 github-markdown-css 样式以适应聊天气泡 */
+        .markdown-body {
+            font-size: 1rem;
+            line-height: 1.3;
+        }
+        .markdown-body h1 { font-size: 1.3rem !important; font-weight: 700 !important; margin: 0.1rem 0 !important; }
+        .markdown-body h2 { font-size: 1.15rem !important; font-weight: 600 !important; margin: 0.1rem 0 !important; }
+        .markdown-body h3 { font-size: 1.05rem !important; font-weight: 600 !important; margin: 0.08rem 0 !important; }
+        .markdown-body h4 { font-size: 1rem !important; font-weight: 600 !important; margin: 0.05rem 0 !important; }
+        .markdown-body p {
+            margin-bottom: 0.1rem !important;
+        }
+        .markdown-body p:last-child {
+            margin-bottom: 0 !important;
+        }
+
+        /* Modal styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--sidebar-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .modal-header h2 {
+            font-size: 1.2rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            padding: 0.25rem;
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-body label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .modal-body input[type="text"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal-body input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .generate-btn:hover {
+            opacity: 0.9;
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .preview-tree {
+            margin: 1rem 0;
+            padding: 1rem;
+            background: var(--bg-color);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .preview-category {
+            margin-bottom: 0.75rem;
+        }
+
+        .preview-category-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .preview-skills {
+            padding-left: 1rem;
+            color: var(--text-secondary);
+            list-style: none;
+        }
+
+        .preview-skills li {
+            margin: 0.125rem 0;
+            font-size: 0.85rem;
+        }
+
+        .preview-skills li::before {
+            content: "□ ";
+            color: var(--accent-color);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-cancel {
+            background: var(--bg-color);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color) !important;
+        }
+
+        .btn-confirm {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .mode-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+        }
+
+        .mode-option {
+            padding: 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .mode-option:hover {
+            border-color: var(--accent-color);
+            background: rgba(22, 119, 255, 0.03);
+        }
+
+        .mode-option.selected {
+            border-color: var(--accent-color);
+            background: rgba(22, 119, 255, 0.08);
+            box-shadow: 0 0 0 1px var(--accent-color);
+        }
+
+        .mode-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .mode-label {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .mode-desc {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .assessment-q {
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            background: var(--bg-color);
+        }
+
+        .assessment-q-title {
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        .assessment-option {
+            display: block;
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .assessment-option:hover {
+            border-color: var(--accent-color);
+        }
+
+        .assessment-option.selected {
+            border-color: var(--accent-color);
+            background: rgba(22, 119, 255, 0.08);
+        }
+
+        .assessment-result-score {
+            text-align: center;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, rgba(22,119,255,0.1), rgba(22,119,255,0.05));
+            border-radius: 10px;
+        }
+
+        .assessment-result-score .big-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- 左侧边栏 -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <span class="sidebar-title" id="domain-title">📚 学习助手</span>
+            <div style="display:flex; gap:0.5rem;">
+                <button class="collapse-btn" id="delete-current-btn" onclick="confirmDeleteDomain(currentDomainId, '')" title="删除当前领域">🗑️</button>
+                <button class="collapse-btn" onclick="showSettingsModal()" title="设置">⚙</button>
+                <button class="collapse-btn" onclick="toggleSidebar()">☝</button>
+            </div>
+        </div>
+        <div class="domain-switcher" id="domain-switcher"></div>
+        <div class="sidebar-content">
+            <div class="skills-section">
+                <div class="section-title">技能进度</div>
+                <div class="skill-grid" id="skill-grid"></div>
+            </div>
+            <div class="recommendations-section">
+                <div class="section-title">💡 学习建议</div>
+                <div id="recommendation-list"></div>
+            </div>
+            <div style="margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border-color);">
+                <button class="btn-confirm" style="width:100%; margin-bottom:0.5rem; padding:0.6rem;" onclick="showSummaryModal()">
+                    📝 知识总结
+                </button>
+                <button class="btn-confirm" style="width:100%; padding:0.6rem;" onclick="showReviewModal()">
+                    🔄 复习知识点
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 右侧主区域 -->
+    <div class="main has-sidebar" id="main">
+        <button class="toggle-sidebar-btn" id="toggleBtn" onclick="toggleSidebar()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 12h18M3 6h18M3 18h18"/>
+            </svg>
+        </button>
+        
+        <div class="chat-container" id="chat-container">
+            <div class="empty-state" id="empty-state">
+                <h2>你好，我是学习助手</h2>
+                <p>有什么可以帮你的吗？</p>
+            </div>
+        </div>
+        
+        <div class="input-wrapper">
+            <div class="input-container">
+                <textarea id="user-input" rows="1" placeholder="发送消息..." autocomplete="off"></textarea>
+                <button class="send-btn" id="send-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 设置弹窗 -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h2>⚙️ 系统设置</h2>
+                <button class="modal-close" onclick="hideSettingsModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 1rem; margin-bottom: 0.75rem;">🤖 模型提供商</h3>
+                    <div id="providers-list" style="display: flex; flex-direction: column; gap: 0.5rem;"></div>
+                </div>
+                
+                <div style="border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                    <h3 style="font-size: 1rem; margin-bottom: 0.75rem;">🔧 系统配置</h3>
+                    <label for="setting-history-limit">提交LLM最近对话轮数</label>
+                    <input type="number" id="setting-history-limit" min="1" max="10">
+                    <label for="setting-max-records" style="margin-top: 0.75rem;">学习过程最大记录数</label>
+                    <input type="number" id="setting-max-records" min="5" max="100">
+                    <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:0.25rem;">学习过程（## 学习过程）中保留的最大条目数，超过时自动丢弃最旧条目。Token 充足的模型可选 40-50，紧张的选 15-20。默认 30。</div>
+                    <label for="setting-llm-timeout" style="margin-top: 0.75rem;">LLM 超时时间（秒）</label>
+                    <input type="number" id="setting-llm-timeout" min="10" max="300" value="60">
+                    <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:0.25rem;">请求 LLM 的最大等待时间，超过将自动断开。默认 60 秒。</div>
+                </div>
+                
+                <div class="modal-actions" style="margin-top: 1rem;">
+                    <button class="btn-cancel" onclick="hideSettingsModal()">关闭</button>
+                    <button class="btn-confirm" onclick="saveSystemSettings()">保存系统配置</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 提供商编辑弹窗 -->
+    <div class="modal-overlay" id="provider-modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2 id="provider-editor-title">⚙️ 编辑提供商配置</h2>
+                <button class="modal-close" onclick="hideProviderEditor()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="provider-config-editor">
+                    <label for="provider-api-key">API Key</label>
+                    <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+                        <input type="password" id="provider-api-key" placeholder="sk-..." style="flex: 1; background: var(--bg-secondary-color); color: var(--text-muted); cursor: not-allowed;" readonly>
+                        <button class="btn-cancel" style="padding: 0 0.75rem; font-size: 0.75rem; white-space: nowrap;" id="toggle-apikey-btn" onclick="toggleApiKeyEdit()">修改</button>
+                    </div>
+                    
+                    <label for="provider-model-name">模型名称</label>
+                    <input type="text" id="provider-model-name" placeholder="模型名称">
+                    
+                    <label>API地址</label>
+                    <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+                        <input type="text" id="provider-base-url" placeholder="https://..." style="flex: 1; background: var(--bg-secondary-color); color: var(--text-muted); cursor: not-allowed;" readonly title="默认地址已锁定">
+                        <button class="btn-cancel" style="padding: 0 0.75rem; font-size: 0.75rem; white-space: nowrap;" id="toggle-advanced-btn" onclick="toggleAdvanced()">高级设置</button>
+                    </div>
+                    <div id="advanced-settings" style="display: none; margin-bottom: 0.5rem;">
+                        <label for="provider-endpoint-path" style="color: var(--text-muted); font-size: 0.8rem;">默认端点路径（只读）</label>
+                        <input type="text" id="provider-endpoint-path" style="background: var(--bg-secondary-color); color: var(--text-muted); cursor: not-allowed;" readonly title="默认端点路径已锁定">
+                        <label for="provider-custom-endpoint" style="margin-top: 0.5rem; color: var(--warning-color); font-size: 0.8rem;">⚠️ 自定义完整URL（高级，覆盖默认）</label>
+                        <input type="text" id="provider-custom-endpoint" placeholder="留空则使用默认地址" style="border-color: var(--warning-color);">
+                    </div>
+                    
+                    <div style="display: flex; gap: 0.5rem; margin-top: 0.75rem;">
+                        <button class="btn-confirm" style="flex:1;" onclick="saveProviderConfig()">保存配置</button>
+                        <button class="btn-cancel" style="flex:1;" onclick="hideProviderEditor()">取消</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 知识总结弹窗 -->
+    <div class="modal-overlay" id="summary-modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h2 id="summary-title">📝 知识总结</h2>
+                <button class="modal-close" onclick="hideSummaryModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="summary-select-section" style="display:none; text-align:center; padding:1.5rem;">
+                    <p id="summary-total-info" style="font-size:1.1rem; margin-bottom:1rem; font-weight:600;"></p>
+                    <label for="summary-session-count" style="display:block; margin-bottom:0.5rem; color: var(--text-secondary);">选择提交最近多少轮会话:</label>
+                    <input type="number" id="summary-session-count" min="1" max="100" value="30" style="width:150px; text-align:center; margin-bottom:1rem;">
+                    <br>
+                    <button class="btn-confirm" onclick="triggerSummarize()" style="min-width:150px;">开始总结</button>
+                </div>
+                <div id="summary-loading" style="display:none; text-align:center; padding:2rem;">
+                    <p>AI 正在总结知识,请稍候...</p>
+                </div>
+                <div id="summary-content" class="markdown-body" style="display:none; max-height:60vh; overflow-y:auto; padding:1rem; background:var(--bg-color); border-radius:8px;"></div>
+                <div id="summary-empty" style="display:none; text-align:center; padding:2rem; color: var(--text-secondary);">
+                    <p>暂无学习记录</p>
+                </div>
+                <div class="modal-actions" id="summary-actions" style="display:none;">
+                    <button class="btn-cancel" onclick="hideSummaryModal()">关闭</button>
+                    <button class="btn-confirm" onclick="showSummarySelectSection()">重新总结</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 复习选择弹窗 -->
+    <div class="modal-overlay" id="review-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔄 复习知识点</h2>
+                <button class="modal-close" onclick="hideReviewModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="review-list" style="max-height:400px; overflow-y:auto;"></div>
+                <div id="review-empty" style="text-align:center; padding:2rem; color: var(--text-secondary);">
+                    <p>暂无可复习的知识总结</p>
+                    <p style="font-size:0.85rem; margin-top:0.5rem;">请先在各个领域进行知识总结</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 学习新增弹窗 -->
+    <div class="modal-overlay" id="add-domain-modal">
+        <div class="modal-content" style="max-width:600px;">
+            <div class="modal-header">
+                <h2>学习新增</h2>
+                <button class="modal-close" onclick="hideAddDomainModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <label for="new-domain-input">你想学什么？</label>
+                <input type="text" id="new-domain-input" placeholder="例如：Python、XGBoost 算法、React Hooks..." autocomplete="off">
+
+                <div style="margin-top:1rem;">
+                    <label>学习方式</label>
+                    <div class="mode-selector" id="mode-selector">
+                        <div class="mode-option" data-mode="beginner" onclick="selectMode(this)">
+                            <div class="mode-icon">🆕</div>
+                            <div class="mode-label">从头开始学</div>
+                            <div class="mode-desc">零基础，AI 直接生成完整学习路线图</div>
+                        </div>
+                        <div class="mode-option" data-mode="topic" onclick="selectMode(this)">
+                            <div class="mode-icon">🎯</div>
+                            <div class="mode-label">专题学习</div>
+                            <div class="mode-desc">先评估你的水平，AI 根据结果定制路径</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="generate-btn" id="generate-btn" onclick="generateDomain()" style="margin-top:1rem;">
+                    生成学习路线图
+                </button>
+                <div id="generate-status" style="display:none; margin-top: 0.75rem; font-size: 0.9rem; color: var(--text-secondary);"></div>
+                <div id="preview-container" style="display:none;">
+                    <div class="preview-tree" id="preview-tree"></div>
+                    <div class="modal-actions">
+                        <button class="btn-cancel" onclick="hideAddDomainModal()">取消</button>
+                        <button class="btn-confirm" onclick="confirmCreateDomain()">确认创建并开始学习</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 能力评估弹窗 -->
+    <div class="modal-overlay" id="assessment-modal">
+        <div class="modal-content" style="max-width:700px;">
+            <div class="modal-header">
+                <h2>📋 能力评估</h2>
+                <button class="modal-close" onclick="hideAssessmentModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="assessment-intro" style="margin-bottom:1rem; color:var(--text-secondary); font-size:0.9rem;"></div>
+                <div id="assessment-questions" style="max-height:500px; overflow-y:auto;"></div>
+                <div id="assessment-result" style="display:none; margin-top:1rem;"></div>
+                <div class="modal-actions" id="assessment-actions" style="margin-top:1rem;">
+                    <button class="btn-cancel" onclick="hideAssessmentModal()">取消</button>
+                    <button class="btn-confirm" id="submit-assessment-btn" onclick="submitAssessment()">提交评估</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const main = document.getElementById('main');
+        const chatContainer = document.getElementById('chat-container');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const emptyState = document.getElementById('empty-state');
+        
+        let isStreaming = false;
+        let selectedMode = 'beginner';
+        let assessmentQuestions = [];
+        let assessmentAnswers = {};
+        let pendingDomainConfig = null;
+        let isCreatingDomain = false;
+
+        // 注册 marked 的 KaTeX 扩展，支持 $...$ 内联数学公式
+        marked.use(markedKatex({ nonStandard: true }));
+        
+        function toggleSidebar() {
+            sidebar.classList.toggle('collapsed');
+            main.classList.toggle('has-sidebar');
+        }
+        
+        // 加载初始数据
+        async function loadInitialData() {
+            try {
+                await loadDomainSwitcher();
+                
+                const progressRes = await fetch('/api/progress');
+                const progressData = await progressRes.json();
+                
+                currentDomainId = progressData.domain_id;
+                
+                const skillGrid = document.getElementById('skill-grid');
+                const coreSkills = progressData.progress.skills?.core || {};
+                skillGrid.innerHTML = progressData.skill_keys.map(skill => {
+                    const value = coreSkills[skill.id] || 0;
+                    return `
+                        <div class="skill-card">
+                            <div class="skill-name">${skill.name}</div>
+                            <div class="skill-value">${value}%</div>
+                        </div>
+                    `;
+                }).join('');
+                
+                const recList = document.getElementById('recommendation-list');
+                recList.innerHTML = progressData.recommendations.map(rec => 
+                    `<div class="recommendation-item">${rec}</div>`
+                ).join('');
+                
+                const domainTitle = document.getElementById('domain-title');
+                domainTitle.textContent = `${progressData.domain_icon || '📚'} ${progressData.domain_name}学习助手`;
+                
+                await loadDomainHistory(currentDomainId);
+            } catch (e) {
+                console.error('加载数据失败:', e);
+            }
+        }
+        
+        function scrollToBottom() {
+            const chatContainer = document.getElementById('chat-container');
+            if (chatContainer) {
+                setTimeout(() => {
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                }, 50);
+            }
+        }
+        
+        function stripJsonBlock(text) {
+            // 移除完整的 ```json ... ``` 代码块
+            text = text.replace(/```json[\s\S]*?```/g, '');
+            // 移除未闭合的 ```json ... 块（流式传输中可能不完整）
+            text = text.replace(/```json[\s\S]*$/g, '');
+            return text.trim();
+        }
+        
+        function addMessage(role, content, animate = true) {
+            if (emptyState && content) {
+                emptyState.style.display = 'none';
+            }
+            
+            const div = document.createElement('div');
+            div.className = `message ${role}`;
+            
+            const renderedContent = role === 'assistant' 
+                ? marked.parse(stripJsonBlock(content))
+                : marked.parse(content);
+            
+            if (role === 'assistant') {
+                div.innerHTML = `
+                    <div class="message-content-wrapper">
+                        <div class="message-content markdown-body">${renderedContent}</div>
+                    </div>
+                `;
+            } else {
+                div.innerHTML = `
+                    <div class="message-content markdown-body">${renderedContent}</div>
+                `;
+            }
+            
+            chatContainer.appendChild(div);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+        
+        async function sendMessage() {
+            const message = userInput.value.trim();
+            if (!message || isStreaming) return;
+            
+            addMessage('user', message);
+            userInput.value = '';
+            userInput.style.height = 'auto';
+            
+            isStreaming = true;
+            sendBtn.disabled = true;
+            
+            const aiDiv = document.createElement('div');
+            aiDiv.className = 'message assistant';
+            aiDiv.innerHTML = `
+                <div class="message-content-wrapper">
+                    <div class="message-content markdown-body"><span class="typing">思考中</span></div>
+                </div>
+            `;
+            chatContainer.appendChild(aiDiv);
+            const contentDiv = aiDiv.querySelector('.message-content');
+            
+            let userScrolledAway = false;
+            const checkScroll = () => {
+                const { scrollTop, scrollHeight, clientHeight } = chatContainer;
+                userScrolledAway = scrollHeight - scrollTop - clientHeight > 100;
+            };
+            chatContainer.addEventListener('scroll', checkScroll);
+            
+            function scrollToBottom() {
+                if (!userScrolledAway) {
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                }
+            }
+            
+            scrollToBottom();
+            
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        message: message,
+                        history_count: parseInt(document.getElementById('setting-history-limit').value) || 2
+                    })
+                });
+                
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                
+                let fullContent = '';
+                let hasReceivedContent = false;
+                
+                while (true) {
+                    const {done, value} = await reader.read();
+                    if (done) break;
+                    
+                    const text = decoder.decode(value);
+                    const lines = text.split('\n');
+                    
+                    for (const line of lines) {
+                        if (line.startsWith('data: ')) {
+                            try {
+                                const data = JSON.parse(line.slice(6));
+                                if (data.content === '[DONE]') {
+                                    break;
+                                }
+                                fullContent = data.content;
+                                const displayContent = stripJsonBlock(fullContent);
+                                
+                                if (!hasReceivedContent) {
+                                    contentDiv.innerHTML = '';
+                                    hasReceivedContent = true;
+                                }
+                                
+                                contentDiv.innerHTML = marked.parse(displayContent) + '<span class="typing"></span>';
+                                scrollToBottom();
+                            } catch (e) {
+                                console.warn('解析SSE行失败:', e);
+                            }
+                        }
+                    }
+                }
+                
+                chatContainer.removeEventListener('scroll', checkScroll);
+                contentDiv.innerHTML = marked.parse(stripJsonBlock(fullContent));
+                scrollToBottom();
+            } catch (e) {
+                contentDiv.innerHTML = '抱歉，请求失败: ' + e.message;
+            }
+            
+            isStreaming = false;
+            sendBtn.disabled = false;
+            
+            await loadSidebarData();
+        }
+        
+        async function loadSidebarData() {
+            try {
+                const progressRes = await fetch('/api/progress');
+                const progressData = await progressRes.json();
+                
+                const recList = document.getElementById('recommendation-list');
+                if (progressData.recommendations && progressData.recommendations.length > 0) {
+                    recList.innerHTML = progressData.recommendations.map(rec => 
+                        `<div class="recommendation-item">${rec}</div>`
+                    ).join('');
+                }
+            } catch (e) {
+                console.error('刷新侧边栏数据失败:', e);
+            }
+        }
+        
+        // 绑定事件
+        sendBtn.addEventListener('click', sendMessage);
+
+        // 自动调整输入框高度
+        userInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 200) + 'px';
+        });
+
+        // 新增领域弹窗 - 回车键触发生成
+        document.getElementById('new-domain-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                generateDomain();
+            }
+        });
+
+        // 点击弹窗外部关闭
+        document.getElementById('add-domain-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'add-domain-modal') {
+                hideAddDomainModal();
+            }
+        });
+        
+        loadInitialData();
+        
+        // 初始隐藏侧边栏状态（可选）
+        // sidebar.classList.add('collapsed');
+        // main.classList.add('has-sidebar');
+
+        // ==================== 领域管理 ====================
+
+        let generatedConfig = null;
+        let currentDomainId = 'data_analysis';
+
+        async function loadDomainSwitcher() {
+            try {
+                const [domainsRes, activeRes] = await Promise.all([
+                    fetch('/api/domains'),
+                    fetch('/api/domains/active')
+                ]);
+                const domainsData = await domainsRes.json();
+                const activeData = await activeRes.json();
+                currentDomainId = activeData.active_domain;
+
+                const switcher = document.getElementById('domain-switcher');
+                switcher.innerHTML = domainsData.domains.map(d => `
+                    <div class="domain-item-wrapper">
+                        <button class="domain-btn ${d.id === currentDomainId ? 'active' : ''}" 
+                                data-domain="${d.id}" 
+                                style="--domain-color: ${d.color}">
+                            ${d.icon} ${d.name}
+                        </button>
+                        <button class="domain-delete-btn" data-domain="${d.id}" data-name="${d.name}" 
+                                title="删除领域" onclick="confirmDeleteDomain('${d.id}', '${d.name}')">🗑️</button>
+                    </div>
+                `).join('') + `<button class="domain-btn domain-btn-add" onclick="showAddDomainModal()">+ 新增</button>`;
+
+                switcher.querySelectorAll('.domain-btn[data-domain]').forEach(btn => {
+                    btn.addEventListener('click', () => switchDomain(btn.dataset.domain));
+                });
+
+                const domainTitle = document.getElementById('domain-title');
+                const activeDomain = domainsData.domains.find(d => d.id === currentDomainId);
+                if (activeDomain) {
+                    domainTitle.textContent = `${activeDomain.icon} ${activeDomain.name}学习助手`;
+                    const delBtn = document.getElementById('delete-current-btn');
+                    if (delBtn) {
+                        delBtn.setAttribute('onclick', `confirmDeleteDomain('${currentDomainId}', '${activeDomain.name}')`);
+                    }
+                }
+            } catch (e) {
+                console.error('加载领域失败:', e);
+            }
+        }
+
+        async function switchDomain(domainId) {
+            if (domainId === currentDomainId) return;
+            try {
+                const res = await fetch('/api/domains/switch', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({domain_id: domainId})
+                });
+                const data = await res.json();
+                if (data.success) {
+                    currentDomainId = domainId;
+                    await loadDomainSwitcher();
+                    clearChat();
+                    await loadDomainHistory(domainId);
+                    loadSidebarData();
+                } else {
+                    alert('切换失败: ' + data.error);
+                }
+            } catch (e) {
+                alert('网络错误: ' + e.message);
+            }
+        }
+
+        async function confirmDeleteDomain(domainId, domainName) {
+            if (!confirm(`确定要删除「${domainName}」吗？\n\n此操作将删除该领域的所有学习记录（包括领域配置、学习进度、会话记录），不可恢复。`)) {
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/domains/${domainId}`, {
+                    method: 'DELETE'
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    await loadDomainSwitcher();
+                    await loadInitialData();
+                    clearChat();
+                } else {
+                    alert('删除失败: ' + data.error);
+                }
+            } catch (e) {
+                alert('网络错误: ' + e.message);
+            }
+        }
+
+        async function loadDomainHistory(domainId) {
+            try {
+                const res = await fetch(`/api/messages/all?domain=${domainId}`);
+                const data = await res.json();
+                const messages = data.messages || [];
+                
+                if (messages.length > 0) {
+                    messages.forEach(msg => {
+                        addMessage(msg.role, msg.content, false);
+                    });
+                    scrollToBottom();
+                }
+            } catch (e) {
+                console.error('加载领域历史失败:', e);
+            }
+        }
+
+        async function loadSidebarData() {
+            try {
+                const progressRes = await fetch('/api/progress');
+                const progressData = await progressRes.json();
+                
+                currentDomainId = progressData.domain_id;
+                
+                const skillGrid = document.getElementById('skill-grid');
+                const coreSkills = progressData.progress.skills?.core || {};
+                skillGrid.innerHTML = progressData.skill_keys.map(skill => {
+                    const value = coreSkills[skill.id] || 0;
+                    return `
+                        <div class="skill-card">
+                            <div class="skill-name">${skill.name}</div>
+                            <div class="skill-value">${value}%</div>
+                        </div>
+                    `;
+                }).join('');
+                
+                const recList = document.getElementById('recommendation-list');
+                recList.innerHTML = progressData.recommendations.map(rec => 
+                    `<div class="recommendation-item">${rec}</div>`
+                ).join('');
+                
+                const domainTitle = document.getElementById('domain-title');
+                domainTitle.textContent = `${progressData.domain_icon || '📚'} ${progressData.domain_name}学习助手`;
+            } catch (e) {
+                console.error('加载侧边栏数据失败:', e);
+            }
+        }
+
+        function showAddDomainModal() {
+            document.getElementById('add-domain-modal').classList.add('active');
+            document.getElementById('new-domain-input').value = '';
+            document.getElementById('generate-status').style.display = 'none';
+            document.getElementById('preview-container').style.display = 'none';
+        }
+
+        function hideAddDomainModal() {
+            document.getElementById('add-domain-modal').classList.remove('active');
+            generatedConfig = null;
+        }
+
+        // ==================== 学习方式选择 ====================
+        function selectMode(el) {
+            document.querySelectorAll('.mode-option').forEach(m => m.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedMode = el.dataset.mode;
+        }
+
+        // 默认选中从头开始学
+        document.addEventListener('DOMContentLoaded', function() {
+            const firstMode = document.querySelector('.mode-option[data-mode="beginner"]');
+            if (firstMode) selectMode(firstMode);
+        });
+
+        function hideAssessmentModal() {
+            document.getElementById('assessment-modal').classList.remove('active');
+            assessmentQuestions = [];
+            assessmentAnswers = {};
+        }
+
+        function renderAssessmentQuestions(questions) {
+            const container = document.getElementById('assessment-questions');
+            const intro = document.getElementById('assessment-intro');
+            intro.innerHTML = `共 ${questions.length} 道选择题，请选择你认为正确的答案。完成后点击提交评估。`;
+
+            let html = '';
+            questions.forEach((q, idx) => {
+                html += `<div class="assessment-q">`;
+                html += `<div class="assessment-q-title">${idx + 1}. ${q.question}</div>`;
+                
+                const options = q.options || ['选项A', '选项B', '选项C', '选项D'];
+                options.forEach((opt, oi) => {
+                    html += `<div class="assessment-option" onclick="selectAnswer('${q.question_id}', ${oi}, this)">
+                        <span style="font-weight:600; margin-right:0.5rem;">${String.fromCharCode(65 + oi)}.</span> ${opt}
+                    </div>`;
+                });
+                
+                html += `</div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function selectAnswer(qId, answerIdx, el) {
+            assessmentAnswers[qId] = answerIdx;
+            const parent = el.parentElement;
+            parent.querySelectorAll('.assessment-option').forEach(o => o.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        async function startAssessment() {
+            const btn = document.getElementById('submit-assessment-btn');
+            btn.textContent = '生成问卷中...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/knowledge-points/temp-topic/assess', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        learning_mode: selectedMode,
+                        question_count: 10,
+                        skill_list: [{id: 'temp', name: document.getElementById('new-domain-input').value.trim()}]
+                    })
+                });
+                const data = await res.json();
+
+                if (data.questions && data.questions.length > 0) {
+                    assessmentQuestions = data.questions;
+                    assessmentAnswers = {};
+                    document.getElementById('assessment-result').style.display = 'none';
+                    renderAssessmentQuestions(assessmentQuestions);
+                } else {
+                    alert('评估问卷生成失败，将直接开始学习');
+                    createDomainAfterAssessment(null);
+                }
+            } catch (e) {
+                console.error('评估请求失败:', e);
+                createDomainAfterAssessment(null);
+            } finally {
+                btn.textContent = '提交评估';
+                btn.disabled = false;
+            }
+        }
+
+        async function submitAssessment(domainConfig) {
+            if (!assessmentQuestions.length) return;
+
+            const answerArray = assessmentQuestions.map(q => {
+                return assessmentAnswers[q.question_id] !== undefined ? assessmentAnswers[q.question_id] : 0;
+            });
+
+            const btn = document.getElementById('submit-assessment-btn');
+            btn.textContent = '提交中...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`/api/knowledge-points/${domainConfig ? domainConfig.domain_id : 'temp-topic'}/submit-assessment`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        questions: assessmentQuestions,
+                        answers: answerArray
+                    })
+                });
+                const data = await res.json();
+
+                if (data.assessment_result) {
+                    const result = data.assessment_result;
+                    const resultDiv = document.getElementById('assessment-result');
+                    resultDiv.style.display = 'block';
+                    resultDiv.innerHTML = `
+                        <div class="assessment-result-score">
+                            <div class="big-number">${result.percentage}%</div>
+                            <div style="margin-top:0.5rem;">正确 ${result.correct_count}/${result.total_questions} 题</div>
+                            <div style="margin-top:0.5rem; font-size:0.9rem;">推荐起始阶段: <strong>${data.recommended_phase}</strong></div>
+                        </div>
+                        ${result.weak_areas && result.weak_areas.length > 0 ? 
+                            `<div style="margin-top:1rem; padding:0.75rem; background:rgba(239,68,68,0.05); border-radius:8px; font-size:0.85rem;">
+                                <div style="font-weight:600; margin-bottom:0.25rem;">薄弱领域</div>
+                                ${result.weak_areas.join(', ')}
+                            </div>` : ''}
+                    `;
+                    btn.textContent = '根据评估结果开始学习';
+                    const self = this;
+                    self.onclick = () => {
+                        data.pendingConfig = domainConfig;
+                        createDomainAfterAssessment(data);
+                    };
+                }
+            } catch (e) {
+                console.error('评估提交失败:', e);
+                alert('评估提交失败，将直接开始学习');
+                createDomainAfterAssessment(null);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function createDomainAfterAssessment(assessmentData) {
+            if (isCreatingDomain) {
+                console.warn('正在创建领域，请勿重复提交');
+                return;
+            }
+            
+            hideAssessmentModal();
+            const config = assessmentData ? assessmentData.pendingConfig || pendingDomainConfig : pendingDomainConfig;
+            if (!config) return;
+            
+            isCreatingDomain = true;
+
+            try {
+                const res = await fetch('/api/domains/create', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({config: config})
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    if (assessmentData && assessmentData.initial_scores) {
+                        await fetch('/api/progress/set-scores', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({
+                                skill_scores: assessmentData.initial_scores,
+                                mode: 'assessment'
+                            })
+                        });
+                    }
+                    await fetch('/api/progress/learning-mode', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({mode: selectedMode})
+                    });
+
+                    hideAddDomainModal();
+                    await loadDomainSwitcher();
+                    await loadInitialData();
+                    clearChat();
+                } else {
+                    alert('创建失败: ' + data.error);
+                }
+            } catch (e) {
+                alert('网络错误: ' + e.message);
+            } finally {
+                pendingDomainConfig = null;
+                isCreatingDomain = false;
+            }
+        }
+
+        async function generateDomain() {
+            const topic = document.getElementById('new-domain-input').value.trim();
+            if (!topic) {
+                alert('请输入学习主题');
+                return;
+            }
+
+            const btn = document.getElementById('generate-btn');
+            btn.disabled = true;
+            document.getElementById('preview-container').style.display = 'none';
+            document.getElementById('generate-status').style.display = 'block';
+            document.getElementById('generate-status').textContent = '';
+            document.getElementById('generate-status').style.color = 'var(--text-secondary)';
+
+            try {
+                if (selectedMode === 'beginner') {
+                    await generateBeginnerFlow(topic, btn);
+                } else if (selectedMode === 'topic') {
+                    await startTopicAssessment(topic, btn);
+                } else {
+                    alert('未选择学习方式');
+                }
+            } catch (e) {
+                console.error('生成流程异常:', e);
+                document.getElementById('generate-status').textContent = '网络错误: ' + e.message;
+                document.getElementById('generate-status').style.color = '#ef4444';
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '生成学习路线图';
+            }
+        }
+
+        // 从头开始学：1 次 LLM 调用直接生成路线图
+        async function generateBeginnerFlow(topic, btn) {
+            btn.innerHTML = '<span class="loading-spinner"></span>AI 正在生成学习路线...';
+            document.getElementById('generate-status').textContent = '正在分析领域并生成学习路线图...';
+
+            const res = await fetch('/api/domains/generate', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({topic: topic})
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                pendingDomainConfig = data.config;
+                renderPreview(data.config);
+                document.getElementById('preview-container').style.display = 'block';
+                document.getElementById('generate-status').textContent = '生成成功！请确认学习路线图。';
+            } else {
+                document.getElementById('generate-status').textContent = '生成失败: ' + (data.error || '未知错误');
+                document.getElementById('generate-status').style.color = '#ef4444';
+            }
+        }
+
+        // 专题学习：第 1 步 - 单次 LLM 调用返回主题分析+评估题目
+        async function startTopicAssessment(topic, btn) {
+            btn.innerHTML = '<span class="loading-spinner"></span>AI 正在分析主题...';
+            document.getElementById('generate-status').textContent = '正在分析主题并生成评估问卷...';
+
+            const res = await fetch('/api/topics/assess', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({user_input: topic})
+            });
+            const data = await res.json();
+
+            if (!data.success) {
+                document.getElementById('generate-status').textContent = '评估生成失败: ' + (data.error || '未知错误');
+                document.getElementById('generate-status').style.color = '#ef4444';
+                return;
+            }
+
+            window._topicContext = {
+                user_input: topic,
+                topic_analysis: data.topic_analysis,
+                questions: data.questions
+            };
+
+            document.getElementById('assessment-result').style.display = 'none';
+            assessmentQuestions = data.questions;
+            assessmentAnswers = {};
+            renderAssessmentQuestions(assessmentQuestions);
+            document.getElementById('assessment-modal').classList.add('active');
+            document.getElementById('submit-assessment-btn').textContent = '提交评估';
+            document.getElementById('submit-assessment-btn').onclick = () => submitTopicAssessment();
+            document.getElementById('generate-status').textContent = `主题分析完成，将评估 ${data.total_questions} 道题。`;
+        }
+
+        // 专题学习：第 2 步 - 提交答案后 LLM 生成个性化路线图
+        async function submitTopicAssessment() {
+            const ctx = window._topicContext;
+            if (!ctx || !assessmentQuestions.length) return;
+
+            const answerArray = assessmentQuestions.map(q => {
+                return assessmentAnswers[q.question_id] !== undefined ? assessmentAnswers[q.question_id] : 0;
+            });
+
+            const btn = document.getElementById('submit-assessment-btn');
+            btn.textContent = '生成路线图中...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/topics/generate-roadmap', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        user_input: ctx.user_input,
+                        topic_analysis: ctx.topic_analysis,
+                        questions: assessmentQuestions,
+                        answers: answerArray
+                    })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    pendingDomainConfig = data.config;
+                    hideAssessmentModal();
+                    renderPreview(data.config);
+                    document.getElementById('preview-container').style.display = 'block';
+                    document.getElementById('generate-status').textContent = '已根据你的评估结果生成个性化路线图！请确认。';
+                } else {
+                    document.getElementById('generate-result').style.display = 'block';
+                    document.getElementById('assessment-result').innerHTML = `<div style="color:#ef4444;">生成失败: ${data.error || '未知错误'}</div>`;
+                }
+            } catch (e) {
+                console.error('生成路线图失败:', e);
+                document.getElementById('assessment-result').style.display = 'block';
+                document.getElementById('assessment-result').innerHTML = `<div style="color:#ef4444;">网络错误: ${e.message}</div>`;
+            } finally {
+                btn.textContent = '提交评估';
+                btn.disabled = false;
+            }
+        }
+
+        function renderPreview(config) {
+            const preview = document.getElementById('preview-tree');
+            const categories = config.knowledge_system?.categories || [];
+            const goal = config.goal_template || '';
+            const icon = config.domain_icon || '📚';
+            const name = config.domain_name || '';
+
+            let html = `<h3>${icon} ${name} 学习路线图</h3>`;
+            html += `<p style="color: var(--text-secondary); margin-bottom: 0.5rem;">目标: ${goal}</p>`;
+
+            categories.forEach(cat => {
+                html += `<div class="preview-category">`;
+                html += `<div class="preview-category-title">${cat.name}</div>`;
+                html += `<ul class="preview-skills">`;
+                cat.skills.forEach(s => {
+                    html += `<li>${s}</li>`;
+                });
+                html += `</ul></div>`;
+            });
+
+            preview.innerHTML = html;
+        }
+
+        async function confirmCreateDomain() {
+            if (!pendingDomainConfig) {
+                alert('请先生成学习路线图');
+                return;
+            }
+
+            if (isCreatingDomain) {
+                console.warn('正在创建领域，请勿重复提交');
+                return;
+            }
+
+            const btn = document.querySelector('#preview-container .btn-confirm');
+            btn.textContent = '创建中...';
+            btn.disabled = true;
+            isCreatingDomain = true;
+
+            try {
+                const res = await fetch('/api/domains/create', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        config: pendingDomainConfig,
+                        learning_mode: selectedMode,
+                        skip_assessment: false
+                    })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    await fetch('/api/progress/learning-mode', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({mode: selectedMode === 'topic' ? 'review' : selectedMode})
+                    });
+
+                    hideAddDomainModal();
+                    await loadDomainSwitcher();
+                    await loadInitialData();
+                    clearChat();
+                } else {
+                    alert('创建失败: ' + data.error);
+                }
+            } catch (e) {
+                alert('网络错误: ' + e.message);
+            } finally {
+                btn.textContent = '确认创建并开始学习';
+                btn.disabled = false;
+                pendingDomainConfig = null;
+                isCreatingDomain = false;
+            }
+        }
+
+        function clearChat() {
+            const chatContainer = document.getElementById('chat-container');
+            chatContainer.innerHTML = `
+                <div class="empty-state" id="empty-state">
+                    <h2>开始新的学习旅程</h2>
+                    <p>有什么可以帮你的吗？</p>
+                </div>
+            `;
+            conversationHistory = [];
+        }
+
+        // ==================== 设置弹窗 ====================
+        async function showSettingsModal() {
+            document.getElementById('settings-modal').classList.add('active');
+            await loadProviders();
+            await loadSystemSettings();
+        }
+
+        function hideSettingsModal() {
+            document.getElementById('settings-modal').classList.remove('active');
+            hideProviderEditor();
+        }
+
+        async function loadProviders() {
+            try {
+                const res = await fetch('/api/providers');
+                const data = await res.json();
+                
+                const listContainer = document.getElementById('providers-list');
+                listContainer.innerHTML = Object.entries(data.providers).map(([id, config]) => `
+                    <div class="provider-item" style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem; border: 1px solid ${config.is_active ? 'var(--accent-color)' : 'var(--border-color)'}; border-radius: 8px; background: ${config.is_active ? 'rgba(22, 119, 255, 0.05)' : 'transparent'};">
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600; font-size: 0.95rem;">${config.name || id}</div>
+                            <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                                ${config.model_name || '未配置'} ${config.api_key ? '· API已配置' : '· API未配置'}
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            ${config.is_active ? '<span style="color: var(--accent-color); font-size: 0.85rem; padding: 0.25rem 0.5rem;">当前使用</span>' : 
+                            `<button class="btn-confirm" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;" onclick="switchProvider('${id}')">切换</button>`}
+                            <button class="btn-cancel" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;" onclick="showProviderEditor('${id}')">编辑</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error('加载提供商列表失败:', e);
+            }
+        }
+
+        async function showProviderEditor(providerId) {
+            document.getElementById('provider-modal').classList.add('active');
+            document.getElementById('advanced-settings').style.display = 'none';
+            document.getElementById('toggle-advanced-btn').textContent = '高级设置';
+            
+            const res = await fetch('/api/providers');
+            const data = await res.json();
+            const config = data.providers[providerId];
+            
+            const apiKeyInput = document.getElementById('provider-api-key');
+            apiKeyInput.value = config.api_key || '';
+            apiKeyInput.dataset.providerId = providerId;
+            apiKeyInput.dataset.hasKey = config.api_key ? 'true' : 'false';
+            apiKeyInput.placeholder = config.api_key ? '已配置，点击"修改"后重新输入' : '未配置 API Key';
+            apiKeyInput.readOnly = true;
+            apiKeyInput.style.background = 'var(--bg-secondary-color)';
+            apiKeyInput.style.color = config.api_key ? '' : 'var(--text-muted)';
+            apiKeyInput.style.cursor = 'not-allowed';
+            document.getElementById('toggle-apikey-btn').textContent = '修改';
+            document.getElementById('toggle-apikey-btn').dataset.wasUnlocked = 'false';
+            
+            document.getElementById('provider-model-name').value = config.model_name || '';
+            document.getElementById('provider-base-url').value = config.base_url || '';
+            document.getElementById('provider-endpoint-path').value = config.endpoint_path || '';
+            document.getElementById('provider-custom-endpoint').value = config.custom_endpoint || '';
+        }
+
+        function toggleApiKeyEdit() {
+            const input = document.getElementById('provider-api-key');
+            const btn = document.getElementById('toggle-apikey-btn');
+            const isLocked = btn.dataset.wasUnlocked !== 'true';
+            
+            if (isLocked) {
+                input.dataset.originalValue = input.value;
+                input.readOnly = false;
+                input.style.background = 'var(--input-bg)';
+                input.style.color = 'var(--text-primary)';
+                input.style.cursor = 'text';
+                input.value = '';
+                input.placeholder = '输入新的 API Key';
+                btn.textContent = '取消修改';
+                btn.dataset.wasUnlocked = 'true';
+            } else {
+                input.readOnly = true;
+                input.style.background = 'var(--bg-secondary-color)';
+                input.style.color = 'var(--text-muted)';
+                input.style.cursor = 'not-allowed';
+                input.value = input.dataset.originalValue || '';
+                input.placeholder = input.dataset.hasKey === 'true' ? '已配置，点击"修改"后重新输入' : '未配置 API Key';
+                btn.textContent = '修改';
+                btn.dataset.wasUnlocked = 'false';
+            }
+        }
+
+        function toggleAdvanced() {
+            const panel = document.getElementById('advanced-settings');
+            const btn = document.getElementById('toggle-advanced-btn');
+            if (panel.style.display === 'none') {
+                panel.style.display = 'block';
+                btn.textContent = '收起';
+            } else {
+                panel.style.display = 'none';
+                btn.textContent = '高级设置';
+            }
+        }
+
+        function hideProviderEditor() {
+            document.getElementById('provider-modal').classList.remove('active');
+        }
+
+        async function saveProviderConfig() {
+            const providerId = document.getElementById('provider-api-key').dataset.providerId;
+            const apiKeyInput = document.getElementById('provider-api-key');
+            const wasUnlocked = document.getElementById('toggle-apikey-btn').dataset.wasUnlocked === 'true';
+            const updates = {
+                model_name: document.getElementById('provider-model-name').value,
+                base_url: document.getElementById('provider-base-url').value
+            };
+            if (wasUnlocked && apiKeyInput.value) {
+                updates.api_key = apiKeyInput.value;
+            }
+
+            try {
+                const res = await fetch('/api/providers', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({provider_id: providerId, updates})
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    alert('提供商配置已保存');
+                    hideProviderEditor();
+                    await loadProviders();
+                } else {
+                    alert('保存失败: ' + data.error);
+                }
+            } catch (e) {
+                alert('网络错误: ' + e.message);
+            }
+        }
+
+        async function switchProvider(providerId) {
+            try {
+                const res = await fetch('/api/providers/switch', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({provider_id: providerId})
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    alert(data.message);
+                    await loadProviders();
+                } else {
+                    alert('切换失败: ' + data.error);
+                }
+            } catch (e) {
+                alert('网络错误: ' + e.message);
+            }
+        }
+
+        async function loadSystemSettings() {
+            try {
+                const res = await fetch('/api/settings');
+                const data = await res.json();
+                document.getElementById('setting-history-limit').value = data.HISTORY_LIMIT || '2';
+                document.getElementById('setting-max-records').value = data.MAX_RECORDS || '30';
+                document.getElementById('setting-llm-timeout').value = data.LLM_TIMEOUT || '60';
+            } catch (e) {
+                console.error('加载系统配置失败:', e);
+            }
+        }
+
+        async function saveSystemSettings() {
+            const config = {
+                HISTORY_LIMIT: document.getElementById('setting-history-limit').value,
+                MAX_RECORDS: document.getElementById('setting-max-records').value,
+                LLM_TIMEOUT: document.getElementById('setting-llm-timeout').value
+            };
+            
+            try {
+                const res = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(config)
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    alert('系统配置已保存（超时时间将在下次请求 LLM 时生效）');
+                } else {
+                    alert('保存失败: ' + data.error);
+                }
+            } catch (e) {
+                alert('网络错误: ' + e.message);
+            }
+        }
+
+        // ==================== 知识总结 ====================
+        async function showSummaryModal(domainId = null) {
+            document.getElementById('summary-modal').classList.add('active');
+            
+            const targetDomain = domainId || currentDomainId;
+            document.getElementById('summary-modal').dataset.domainId = targetDomain;
+            
+            showSummarySelectSection();
+        }
+
+        async function showSummarySelectSection() {
+            document.getElementById('summary-select-section').style.display = 'block';
+            document.getElementById('summary-loading').style.display = 'none';
+            document.getElementById('summary-content').style.display = 'none';
+            document.getElementById('summary-actions').style.display = 'none';
+            document.getElementById('summary-empty').style.display = 'none';
+            
+            const targetDomain = document.getElementById('summary-modal').dataset.domainId;
+            
+            try {
+                const res = await fetch(`/api/summary/total-count?domain=${targetDomain}`);
+                const data = await res.json();
+                
+                if (data.success) {
+                    const total = data.total_count;
+                    document.getElementById('summary-total-info').textContent = 
+                        `本领域共进行 ${total} 轮会话`;
+                    
+                    const countInput = document.getElementById('summary-session-count');
+                    countInput.max = total;
+                    countInput.value = Math.min(30, total);
+                } else {
+                    document.getElementById('summary-total-info').textContent = '暂无学习记录';
+                }
+            } catch (e) {
+                console.error('获取会话总数失败:', e);
+            }
+        }
+
+        function hideSummaryModal() {
+            document.getElementById('summary-modal').classList.remove('active');
+        }
+
+        function displaySummary(summaryData) {
+            document.getElementById('summary-select-section').style.display = 'none';
+            document.getElementById('summary-loading').style.display = 'none';
+            document.getElementById('summary-content').style.display = 'block';
+            document.getElementById('summary-actions').style.display = 'flex';
+            document.getElementById('summary-empty').style.display = 'none';
+            
+            const totalInfo = summaryData.total_count 
+                ? ` (${summaryData.period || '全部'} · 共${summaryData.total_count}轮 · 提交${summaryData.submitted_count}轮)`
+                : '';
+            
+            document.getElementById('summary-title').textContent = `📝 知识总结${totalInfo}`;
+            
+            document.getElementById('summary-content').innerHTML = marked.parse(summaryData.summary);
+        }
+
+        async function triggerSummarize() {
+            document.getElementById('summary-select-section').style.display = 'none';
+            document.getElementById('summary-content').style.display = 'none';
+            document.getElementById('summary-loading').style.display = 'block';
+            document.getElementById('summary-actions').style.display = 'none';
+            
+            const targetDomain = document.getElementById('summary-modal').dataset.domainId || currentDomainId;
+            const sessionCount = parseInt(document.getElementById('summary-session-count').value) || 30;
+            
+            try {
+                const res = await fetch('/api/summarize', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({domain_id: targetDomain, session_count: sessionCount})
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    displaySummary(data);
+                } else {
+                    alert('总结失败: ' + data.error);
+                    hideSummaryModal();
+                }
+            } catch (e) {
+                alert('网络错误: ' + e.message);
+                hideSummaryModal();
+            }
+        }
+
+        // ==================== 复习功能 ====================
+        async function showReviewModal() {
+            document.getElementById('review-modal').classList.add('active');
+            
+            try {
+                const res = await fetch('/api/domains/summaries');
+                const data = await res.json();
+                
+                const listContainer = document.getElementById('review-list');
+                const emptyContainer = document.getElementById('review-empty');
+                
+                if (data.summaries && data.summaries.length > 0) {
+                    emptyContainer.style.display = 'none';
+                    listContainer.style.display = 'block';
+                    
+                    listContainer.innerHTML = data.summaries.map(s => `
+                        <div class="review-item" onclick="showSummaryModal('${s.domain_id}')" 
+                             style="padding:0.75rem; border:1px solid var(--border-color); border-radius:8px; margin-bottom:0.5rem; cursor:pointer; transition:all 0.2s;"
+                             onmouseover="this.style.borderColor='var(--accent-color)'"
+                             onmouseout="this.style.borderColor='var(--border-color)'">
+                            <div style="font-weight:600; margin-bottom:0.25rem;">${s.domain_name || s.domain_id}</div>
+                            <div style="font-size:0.85rem; color: var(--text-secondary);">
+                                ${s.period || ''} · ${s.session_count || 0}次对话 · 更新于 ${new Date(s.last_updated).toLocaleDateString()}
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    listContainer.style.display = 'none';
+                    emptyContainer.style.display = 'block';
+                }
+            } catch (e) {
+                console.error('加载复习列表失败:', e);
+            }
+        }
+
+        function hideReviewModal() {
+            document.getElementById('review-modal').classList.remove('active');
+        }
+
+        // 初始化领域切换器
+        loadDomainSwitcher();
+    </script>
+</body>
+</html>

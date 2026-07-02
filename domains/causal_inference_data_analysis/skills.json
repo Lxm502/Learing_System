@@ -1,0 +1,193 @@
+{
+  "domain_id": "causal_inference_data_analysis",
+  "domain_name": "数据分析中的因果推断",
+  "domain_icon": "🔍",
+  "goal_template": "掌握因果推断核心方法，能够设计实验并识别数据中的真实因果关系，避免混淆偏差。",
+  "background_fields": [
+    {
+      "id": "math_foundation",
+      "label": "数学基础",
+      "default": "线性代数与概率论"
+    },
+    {
+      "id": "programming_experience",
+      "label": "编程经验",
+      "default": "Python/R基础"
+    }
+  ],
+  "skill_tree": {
+    "core_skills": [
+      {
+        "id": "potential_outcomes_framework",
+        "name": "潜在结果框架",
+        "weight": 25,
+        "initial_score": 100
+      },
+      {
+        "id": "confounding_control",
+        "name": "混淆变量控制",
+        "weight": 20,
+        "initial_score": 100
+      },
+      {
+        "id": "instrumental_variables",
+        "name": "工具变量法",
+        "weight": 20,
+        "initial_score": 0
+      },
+      {
+        "id": "difference_in_differences",
+        "name": "双重差分法",
+        "weight": 20,
+        "initial_score": 100
+      },
+      {
+        "id": "regression_discontinuity",
+        "name": "断点回归设计",
+        "weight": 15,
+        "initial_score": 0
+      }
+    ],
+    "sub_skill_groups": [
+      {
+        "category_name": "理论框架",
+        "skills": [
+          {
+            "id": "counterfactual_reasoning",
+            "name": "反事实推理",
+            "initial_score": 100
+          },
+          {
+            "id": "rubin_model",
+            "name": "Rubin因果模型",
+            "initial_score": 100
+          }
+        ]
+      },
+      {
+        "category_name": "混杂控制",
+        "skills": [
+          {
+            "id": "propensity_score",
+            "name": "倾向得分匹配",
+            "initial_score": 100
+          },
+          {
+            "id": "stratification",
+            "name": "分层调整法",
+            "initial_score": 100
+          }
+        ]
+      },
+      {
+        "category_name": "计量方法",
+        "skills": [
+          {
+            "id": "iv_assumptions",
+            "name": "工具变量假设检验",
+            "initial_score": 0
+          },
+          {
+            "id": "tsls_application",
+            "name": "两阶段最小二乘",
+            "initial_score": 0
+          },
+          {
+            "id": "parallel_trends",
+            "name": "平行趋势验证",
+            "initial_score": 100
+          },
+          {
+            "id": "bandwidth_selection",
+            "name": "断点带宽优化",
+            "initial_score": 0
+          }
+        ]
+      }
+    ]
+  },
+  "phase_definitions": [
+    {
+      "name": "完全新手",
+      "range": [
+        0,
+        25
+      ]
+    },
+    {
+      "name": "入门",
+      "range": [
+        26,
+        50
+      ]
+    },
+    {
+      "name": "进阶",
+      "range": [
+        51,
+        75
+      ]
+    },
+    {
+      "name": "精通",
+      "range": [
+        76,
+        100
+      ]
+    }
+  ],
+  "knowledge_system": {
+    "categories": [
+      {
+        "name": "因果推断基础",
+        "skills": [
+          "潜在结果框架",
+          "反事实推理",
+          "Rubin因果模型"
+        ]
+      },
+      {
+        "name": "混杂因素处理",
+        "skills": [
+          "混淆变量控制",
+          "倾向得分匹配",
+          "分层调整法"
+        ]
+      },
+      {
+        "name": "高级计量方法",
+        "skills": [
+          "工具变量法",
+          "双重差分法",
+          "断点回归设计"
+        ]
+      },
+      {
+        "name": "实证研究设计",
+        "skills": [
+          "政策评估设计",
+          "局部因果效应",
+          "连续性假设检验"
+        ]
+      }
+    ]
+  },
+  "learning_resources": [
+    {
+      "type": "documentation",
+      "name": "因果推断核心概念手册",
+      "description": "涵盖潜在结果框架与混杂控制的基础理论"
+    },
+    {
+      "type": "book",
+      "name": "《因果推断：统计与计量方法》",
+      "description": "系统讲解IV/DID/RDD的数学推导与案例"
+    },
+    {
+      "type": "course",
+      "name": "MIT因果推断公开课",
+      "description": "包含工具变量与断点回归的编程实践"
+    }
+  ],
+  "learning_path_prompt": "你是一位资深数据分析中的因果推断导师。"
+}
