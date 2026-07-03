@@ -868,7 +868,10 @@
             <div class="modal-body">
                 <div style="margin-bottom: 1.5rem;">
                     <h3 style="font-size: 1rem; margin-bottom: 0.75rem;">🤖 模型提供商</h3>
-                    <div id="providers-list" style="display: flex; flex-direction: column; gap: 0.5rem;"></div>
+                    <details id="providers-details" style="border: 1px solid var(--border-color); border-radius: 8px; padding: 0.5rem;">
+                        <summary id="providers-summary" style="cursor: pointer; font-size: 0.9rem; color: var(--text-secondary); user-select: none;">展开全部模型提供商</summary>
+                        <div id="providers-list" style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem;"></div>
+                    </details>
                 </div>
                 
                 <div style="border-top: 1px solid var(--border-color); padding-top: 1rem;">
@@ -877,7 +880,7 @@
                     <input type="number" id="setting-history-limit" min="1" max="10">
                     <label for="setting-max-records" style="margin-top: 0.75rem;">学习过程最大记录数</label>
                     <input type="number" id="setting-max-records" min="5" max="100">
-                    <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:0.25rem;">学习过程（## 学习过程）中保留的最大条目数，超过时自动丢弃最旧条目。Token 充足的模型可选 40-50，紧张的选 15-20。默认 30。</div>
+                    <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:0.25rem;">保留学习过程中最大对话轮数，超过时自动丢弃最旧记录。Token充足的模型可选50+以上，紧张的选 15-20。默认 30。</div>
                     <label for="setting-llm-timeout" style="margin-top: 0.75rem;">LLM 超时时间（秒）</label>
                     <input type="number" id="setting-llm-timeout" min="10" max="300" value="60">
                     <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:0.25rem;">请求 LLM 的最大等待时间，超过将自动断开。默认 60 秒。</div>
@@ -940,7 +943,7 @@
             <div class="modal-body">
                 <div id="summary-select-section" style="display:none; text-align:center; padding:1.5rem;">
                     <p id="summary-total-info" style="font-size:1.1rem; margin-bottom:1rem; font-weight:600;"></p>
-                    <label for="summary-session-count" style="display:block; margin-bottom:0.5rem; color: var(--text-secondary);">选择提交最近多少轮会话:</label>
+                    <label for="summary-session-count" style="display:block; margin-bottom:0.5rem; color: var(--text-secondary);">选择提交最近多少轮会话，注意不要超过模型的最大上下文，失败请减少轮数:</label>
                     <input type="number" id="summary-session-count" min="1" max="100" value="30" style="width:150px; text-align:center; margin-bottom:1rem;">
                     <br>
                     <button class="btn-confirm" onclick="triggerSummarize()" style="min-width:150px;">开始总结</button>
@@ -1287,7 +1290,7 @@
         // ==================== 领域管理 ====================
 
         let generatedConfig = null;
-        let currentDomainId = 'data_analysis';
+        let currentDomainId = '';
 
         async function loadDomainSwitcher() {
             try {
@@ -1864,7 +1867,13 @@
                 const data = await res.json();
                 
                 const listContainer = document.getElementById('providers-list');
-                listContainer.innerHTML = Object.entries(data.providers).map(([id, config]) => `
+                const summary = document.getElementById('providers-summary');
+                const entries = Object.entries(data.providers);
+                const activeEntry = entries.find(([id, config]) => config.is_active);
+                const activeName = activeEntry ? (activeEntry[1].name || activeEntry[0]) : '无';
+                summary.textContent = `当前使用：${activeName}，共 ${entries.length} 个提供商（点击展开/折叠）`;
+                
+                listContainer.innerHTML = entries.map(([id, config]) => `
                     <div class="provider-item" style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem; border: 1px solid ${config.is_active ? 'var(--accent-color)' : 'var(--border-color)'}; border-radius: 8px; background: ${config.is_active ? 'rgba(22, 119, 255, 0.05)' : 'transparent'};">
                         <div style="flex: 1;">
                             <div style="font-weight: 600; font-size: 0.95rem;">${config.name || id}</div>

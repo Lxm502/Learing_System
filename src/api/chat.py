@@ -7,6 +7,7 @@ import asyncio
 import logging
 from fastapi import Request
 from fastapi.responses import StreamingResponse
+import httpx
 
 logger = logging.getLogger(__name__)
 
@@ -97,7 +98,7 @@ def register_chat_routes(
                         full_content = chunk
                     yield f"data: {json.dumps({'content': chunk}, ensure_ascii=False)}\n\n"
                     await asyncio.sleep(0.01)
-            except Exception as e:
+            except (ValueError, RuntimeError, httpx.HTTPError, asyncio.TimeoutError, json.JSONDecodeError) as e:
                 error_msg = str(e)
                 logger.error(f"聊天流错误: {error_msg}", exc_info=True)
                 yield f"data: {json.dumps({'error': error_msg}, ensure_ascii=False)}\n\n"
@@ -152,11 +153,11 @@ def register_chat_routes(
                             learning_progress=learning_profile.learning_progress,
                             skills_config=learning_profile.domain_manager.skills_config,
                         )
-                    except Exception as e:
+                    except (OSError, ValueError, TypeError) as e:
                         logger.warning(f"异步更新用户画像失败: {e}")
 
                 logger.info("会话后台保存完成 | prompt 已更新")
-            except Exception as e:
+            except (OSError, ValueError, TypeError) as e:
                 logger.error(f"保存会话失败: {e}", exc_info=True)
 
         asyncio.create_task(save_session_after_stream())

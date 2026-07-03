@@ -69,7 +69,7 @@ class KnowledgeSummarizer:
         
         try:
             summary_result = await self._call_llm_for_summary(prompt)
-        except Exception as e:
+        except (ValueError, RuntimeError, httpx.HTTPError, asyncio.TimeoutError, json.JSONDecodeError) as e:
             logger.error(f"LLM总结失败: {e}", exc_info=True)
             return {"error": f"总结失败: {str(e)}", "total_count": total_count}
         
@@ -224,7 +224,7 @@ class KnowledgeSummarizer:
             else:
                 months = days // 30
                 return f"学习{months}个月"
-        except Exception:
+        except (ValueError, TypeError):
             return "未知"
     
     def _save_summary(self, domain_id: str, summary_data: Dict):

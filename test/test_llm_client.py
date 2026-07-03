@@ -16,7 +16,7 @@ class TestLLMClient:
         """测试无配置时的初始化"""
         from src.llm_client import LLMClient
         client = LLMClient()
-        assert client.model_name == "qwen3.6-flash-2026-04-16"
+        assert client.model_name == ""
         assert client.api_key == ""
         assert client.base_url == ""
 
@@ -46,7 +46,7 @@ class TestLLMClient:
         ]
         data = client._build_request_data(messages, stream=True, temperature=0.3)
 
-        assert data["model"] == "qwen3.6-flash-2026-04-16"
+        assert data["model"] == ""
         assert data["messages"] == messages
         assert data["temperature"] == 0.3
         assert data["top_p"] == 0.8
@@ -118,12 +118,6 @@ class TestLLMClient:
         await client.close()
         await client.close()  # 不应抛出异常
         assert client._client is None
-
-    def test_verify_dir_created(self):
-        """测试验证日志目录创建"""
-        from src.llm_client import _VERIFY_DIR
-        assert _VERIFY_DIR.exists()
-        assert _VERIFY_DIR.name == 'llm_payloads'
 
     def test_client_pool_recreate_after_close(self):
         """测试关闭后重新创建连接池"""

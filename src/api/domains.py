@@ -2,8 +2,10 @@
 领域管理API路由
 """
 import json
+import asyncio
 import logging
 from fastapi import Request
+import httpx
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +28,7 @@ def register_domain_routes(app, domain_manager, domain_generator, learning_profi
                             "name": config.get('domain_name', d.name),
                             "icon": config.get('domain_icon', '📚')
                         })
-                    except Exception as e:
+                    except (json.JSONDecodeError, OSError) as e:
                         logger.warning(f"读取领域配置失败 {d.name}: {e}")
                         domain_list.append({"id": d.name, "name": d.name, "icon": "📚"})
         return {"domains": domain_list, "active_domain": domain_manager.domain_id}
@@ -77,7 +79,7 @@ def register_domain_routes(app, domain_manager, domain_generator, learning_profi
                 "config": config,
                 "message": f"已为 '{topic}' 生成领域配置"
             }
-        except Exception as e:
+        except (ValueError, RuntimeError, httpx.HTTPError, asyncio.TimeoutError, json.JSONDecodeError, OSError) as e:
             logger.error(f"生成领域配置失败: {e}", exc_info=True)
             return {"error": f"生成失败: {str(e)}"}
     
@@ -129,7 +131,7 @@ def register_domain_routes(app, domain_manager, domain_generator, learning_profi
             else:
                 logger.error(f"创建领域失败: {e}", exc_info=True)
                 return {"error": f"创建失败: {str(e)}"}
-        except Exception as e:
+        except (ValueError, RuntimeError, httpx.HTTPError, asyncio.TimeoutError, json.JSONDecodeError, OSError) as e:
             logger.error(f"创建领域失败: {e}", exc_info=True)
             return {"error": f"创建失败: {str(e)}"}
     

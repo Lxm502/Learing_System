@@ -22,19 +22,70 @@ class ConfigManager:
         """加载配置或从.env初始化"""
         if self.config_file.exists():
             try:
-                return json.loads(self.config_file.read_text(encoding='utf-8'))
-            except Exception as e:
+                config = json.loads(self.config_file.read_text(encoding='utf-8'))
+                if self._merge_provider_defaults(config):
+                    self.save_config(config)
+                return config
+            except (json.JSONDecodeError, OSError) as e:
                 print(f"加载config.json失败: {e}, 使用默认配置")
         
         config = self._init_default_config()
         self.save_config(config)
         return config
     
-    def _init_default_config(self) -> Dict:
-        """从.env初始化默认配置"""
-        return {
-            "active_provider": "qwen",
-            "providers": {
+    def _merge_provider_defaults(self, config: Dict) -> bool:
+        """将 providers_defaults.json 中新增的默认提供商合并到现有配置"""
+        defaults = self._load_provider_defaults()
+        providers = config.setdefault("providers", {})
+        changed = False
+        for provider_id, default in defaults.items():
+            if provider_id in providers:
+                continue
+            providers[provider_id] = {
+                "name": default.get("name", provider_id),
+                "api_key": os.getenv(default.get("api_key_env", ""), ""),
+                "model_name": os.getenv(
+                    default.get("model_name_env", ""),
+                    default.get("model_name_default", "")
+                ),
+                "base_url": default.get("base_url", ""),
+                "endpoint_path": default.get("endpoint_path", ""),
+                "custom_endpoint": default.get("custom_endpoint", "")
+            }
+            changed = True
+        return changed
+    
+    def _load_provider_defaults(self) -> Dict:
+        """从 providers_defaults.json 加载厂商默认配置"""
+        defaults_file = self.base_dir / 'providers_defaults.json'
+        if defaults_file.exists():
+            try:
+                return json.loads(defaults_file.read_text(encoding='utf-8'))
+            except (json.JSONDecodeError, OSError) as e:
+                print(f"加载providers_defaults.json失败: {e}, 使用内置默认配置")
+        return {}
+
+    def _build_providers_config(self) -> Dict:
+        """构建完整的厂商配置（从JSON默认值 + 环境变量）"""
+        providers = {}
+        defaults = self._load_provider_defaults()
+
+        for provider_id, default in defaults.items():
+            providers[provider_id] = {
+                "name": default.get("name", provider_id),
+                "api_key": os.getenv(default.get("api_key_env", ""), ""),
+                "model_name": os.getenv(
+                    default.get("model_name_env", ""),
+                    default.get("model_name_default", "")
+                ),
+                "base_url": default.get("base_url", ""),
+                "endpoint_path": default.get("endpoint_path", ""),
+                "custom_endpoint": default.get("custom_endpoint", "")
+            }
+
+        # 内置兜底：如果JSON文件缺失，至少保留qwen默认配置
+        if not providers:
+            providers = {
                 "qwen": {
                     "name": "通义千问",
                     "api_key": os.getenv("QWEN_API_KEY", ""),
@@ -42,80 +93,16 @@ class ConfigManager:
                     "base_url": "https://dashscope.aliyuncs.com",
                     "endpoint_path": "/compatible-mode/v1/chat/completions",
                     "custom_endpoint": ""
-                },
-                "baidu": {
-                    "name": "文心一言",
-                    "api_key": os.getenv("BAIDU_API_KEY", ""),
-                    "model_name": "ernie-4.0-turbo-8k",
-                    "base_url": "https://qianfan.baidubce.com",
-                    "endpoint_path": "/v2/chat/completions",
-                    "custom_endpoint": ""
-                },
-                "doubao": {
-                    "name": "豆包",
-                    "api_key": os.getenv("DOUBAO_API_KEY", ""),
-                    "model_name": "doubao-pro-32k",
-                    "base_url": "https://ark.cn-beijing.volces.com",
-                    "endpoint_path": "/api/v3/chat/completions",
-                    "custom_endpoint": ""
-                },
-                "deepseek": {
-                    "name": "DeepSeek",
-                    "api_key": os.getenv("DEEPSEEK_API_KEY", ""),
-                    "model_name": "deepseek-chat",
-                    "base_url": "https://api.deepseek.com",
-                    "endpoint_path": "/v1/chat/completions",
-                    "custom_endpoint": ""
-                },
-                "tencent": {
-                    "name": "腾讯元宝",
-                    "api_key": os.getenv("TENCENT_API_KEY", ""),
-                    "model_name": "hunyuan-turbo",
-                    "base_url": "https://api.hunyuan.cloud.tencent.com",
-                    "endpoint_path": "/v1/chat/completions",
-                    "custom_endpoint": ""
-                },
-                "zhipu": {
-                    "name": "智谱 AI",
-                    "api_key": os.getenv("ZHIPU_API_KEY", ""),
-                    "model_name": "glm-4-flash",
-                    "base_url": "https://open.bigmodel.cn",
-                    "endpoint_path": "/api/paas/v4/chat/completions",
-                    "custom_endpoint": ""
-                },
-                "minimax": {
-                    "name": "MiniMax",
-                    "api_key": os.getenv("MINIMAX_API_KEY", ""),
-                    "model_name": "MiniMax-M1",
-                    "base_url": "https://api.minimax.chat",
-                    "endpoint_path": "/v1/text/chatcompletion_v2",
-                    "custom_endpoint": ""
-                },
-                "google": {
-                    "name": "Gemini",
-                    "api_key": os.getenv("GOOGLE_API_KEY", ""),
-                    "model_name": "gemini-2.0-flash",
-                    "base_url": "https://generativelanguage.googleapis.com",
-                    "endpoint_path": "/v1beta/openai/chat/completions",
-                    "custom_endpoint": ""
-                },
-                "openai": {
-                    "name": "ChatGPT",
-                    "api_key": os.getenv("OPENAI_API_KEY", ""),
-                    "model_name": "gpt-4o-mini",
-                    "base_url": "https://api.openai.com",
-                    "endpoint_path": "/v1/chat/completions",
-                    "custom_endpoint": ""
-                },
-                "anthropic": {
-                    "name": "Anthropic",
-                    "api_key": os.getenv("ANTHROPIC_API_KEY", ""),
-                    "model_name": "claude-3-5-sonnet-latest",
-                    "base_url": "https://api.anthropic.com",
-                    "endpoint_path": "/v1/messages",
-                    "custom_endpoint": ""
                 }
-            },
+            }
+
+        return providers
+
+    def _init_default_config(self) -> Dict:
+        """从.env初始化默认配置"""
+        return {
+            "active_provider": "qwen",
+            "providers": self._build_providers_config(),
             "system": {
                 "HISTORY_LIMIT": os.getenv("HISTORY_LIMIT", "2"),
                 "LEARNING_TRAJECTORY_LIMIT": os.getenv("LEARNING_TRAJECTORY_LIMIT", "30"),
@@ -202,7 +189,7 @@ class ConfigManager:
                 old_content = self.config_file.read_text(encoding='utf-8')
                 if old_content == new_content:
                     return
-            except Exception:
+            except OSError:
                 pass
         
         # 原子写入：先写临时文件，再 rename 覆盖
@@ -215,7 +202,7 @@ class ConfigManager:
             with os.fdopen(fd, 'w', encoding='utf-8') as f:
                 f.write(new_content)
             shutil.move(tmp_path, str(self.config_file))
-        except Exception:
+        except OSError:
             if os.path.exists(tmp_path):
                 os.unlink(tmp_path)
             raise

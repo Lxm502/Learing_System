@@ -1,0 +1,101 @@
+{
+  "qwen": {
+    "name": "通义千问",
+    "api_key_env": "QWEN_API_KEY",
+    "model_name_env": "QWEN_MODEL_NAME",
+    "model_name_default": "qwen-plus",
+    "base_url": "https://dashscope.aliyuncs.com",
+    "endpoint_path": "/compatible-mode/v1/chat/completions",
+    "custom_endpoint": ""
+  },
+  "baidu": {
+    "name": "文心一言",
+    "api_key_env": "BAIDU_API_KEY",
+    "model_name_default": "ernie-4.0-turbo-8k",
+    "base_url": "https://qianfan.baidubce.com",
+    "endpoint_path": "/v2/chat/completions",
+    "custom_endpoint": ""
+  },
+  "doubao": {
+    "name": "豆包",
+    "api_key_env": "DOUBAO_API_KEY",
+    "model_name_default": "doubao-pro-32k",
+    "base_url": "https://ark.cn-beijing.volces.com",
+    "endpoint_path": "/api/v3/chat/completions",
+    "custom_endpoint": ""
+  },
+  "deepseek": {
+    "name": "DeepSeek",
+    "api_key_env": "DEEPSEEK_API_KEY",
+    "model_name_default": "deepseek-chat",
+    "base_url": "https://api.deepseek.com",
+    "endpoint_path": "/v1/chat/completions",
+    "custom_endpoint": ""
+  },
+  "tencent": {
+    "name": "腾讯元宝",
+    "api_key_env": "TENCENT_API_KEY",
+    "model_name_default": "hunyuan-turbo",
+    "base_url": "https://api.hunyuan.cloud.tencent.com",
+    "endpoint_path": "/v1/chat/completions",
+    "custom_endpoint": ""
+  },
+  "zhipu": {
+    "name": "智谱 AI",
+    "api_key_env": "ZHIPU_API_KEY",
+    "model_name_default": "glm-4-flash",
+    "base_url": "https://open.bigmodel.cn",
+    "endpoint_path": "/api/paas/v4/chat/completions",
+    "custom_endpoint": ""
+  },
+  "minimax": {
+    "name": "MiniMax",
+    "api_key_env": "MINIMAX_API_KEY",
+    "model_name_default": "MiniMax-M1",
+    "base_url": "https://api.minimax.chat",
+    "endpoint_path": "/v1/text/chatcompletion_v2",
+    "custom_endpoint": ""
+  },
+  "google": {
+    "name": "Gemini",
+    "api_key_env": "GOOGLE_API_KEY",
+    "model_name_default": "gemini-2.0-flash",
+    "base_url": "https://generativelanguage.googleapis.com",
+    "endpoint_path": "/v1beta/openai/chat/completions",
+    "custom_endpoint": ""
+  },
+  "openai": {
+    "name": "ChatGPT",
+    "api_key_env": "OPENAI_API_KEY",
+    "model_name_default": "gpt-4o-mini",
+    "base_url": "https://api.openai.com",
+    "endpoint_path": "/v1/chat/completions",
+    "custom_endpoint": ""
+  },
+  "anthropic": {
+    "name": "Anthropic",
+    "api_key_env": "ANTHROPIC_API_KEY",
+    "model_name_default": "claude-3-5-sonnet-latest",
+    "base_url": "https://api.anthropic.com",
+    "endpoint_path": "/v1/messages",
+    "custom_endpoint": ""
+  },
+  "kimi": {
+    "name": "Kimi",
+    "api_key_env": "KIMI_API_KEY",
+    "model_name_env": "KIMI_MODEL_NAME",
+    "model_name_default": "kimi-k2-6",
+    "base_url": "https://api.moonshot.cn",
+    "endpoint_path": "/v1/chat/completions",
+    "custom_endpoint": ""
+  },
+  "xiaomi": {
+    "name": "小米",
+    "api_key_env": "XIAOMI_API_KEY",
+    "model_name_env": "XIAOMI_MODEL_NAME",
+    "model_name_default": "mimo-v2.5-pro",
+    "base_url": "https://api.xiaomimimo.com",
+    "endpoint_path": "/v1/chat/completions",
+    "custom_endpoint": ""
+  }
+}

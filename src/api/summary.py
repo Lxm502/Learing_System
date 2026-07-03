@@ -1,8 +1,11 @@
 """
 知识总结API路由
 """
+import json
+import asyncio
 import logging
 from fastapi import Request
+import httpx
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +37,7 @@ def register_summary_routes(app, summarizer):
                 "total_count": result["total_count"],
                 "submitted_count": result["submitted_count"]
             }
-        except Exception as e:
+        except (OSError, ValueError, RuntimeError, httpx.HTTPError, asyncio.TimeoutError, json.JSONDecodeError) as e:
             logger.error("知识总结失败: %s", e, exc_info=True)
             return {"success": False, "error": str(e)}
     
@@ -46,7 +49,7 @@ def register_summary_routes(app, summarizer):
         try:
             total_count = summarizer.get_total_session_count(domain)
             return {"success": True, "total_count": total_count}
-        except Exception as e:
+        except (OSError, ValueError) as e:
             logger.error("获取总会话数失败: %s", e, exc_info=True)
             return {"success": False, "error": str(e), "total_count": 0}
     
@@ -62,7 +65,7 @@ def register_summary_routes(app, summarizer):
                 return {"success": True, "data": result}
             
             return {"success": False, "error": "暂无知识总结"}
-        except Exception as e:
+        except (OSError, ValueError, json.JSONDecodeError) as e:
             logger.error("获取知识总结失败: %s", e, exc_info=True)
             return {"success": False, "error": str(e)}
     
@@ -71,6 +74,6 @@ def register_summary_routes(app, summarizer):
         try:
             summaries = summarizer.get_all_domain_summaries()
             return {"summaries": summaries}
-        except Exception as e:
+        except (OSError, ValueError, json.JSONDecodeError) as e:
             logger.error("获取领域总结列表失败: %s", e, exc_info=True)
             return {"summaries": []}

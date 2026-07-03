@@ -45,7 +45,7 @@ class SessionLoader:
             user_match = re.search(r'## 用户问题\n(.*?)(?=\n## AI回答)', content, re.DOTALL)
             
             if for_history:
-                ai_match = re.search(r'## AI回答\n(.*?)(?=\s*### (?:思考过程|错误点))', content, re.DOTALL)
+                ai_match = re.search(r'## AI回答\n(.*?)(?=\s*### (?:思考过程|错误点)|\Z)', content, re.DOTALL)
             else:
                 ai_match = re.search(r'## AI回答\n(.+)', content, re.DOTALL)
             
@@ -57,7 +57,7 @@ class SessionLoader:
                 "assistant": ai_content,
                 "raw_content": content
             }
-        except Exception as e:
+        except (OSError, UnicodeDecodeError) as e:
             logger.warning(f"解析会话文件失败 {file_path.name}: {e}")
             return {"user": "", "assistant": "", "raw_content": ""}
     

@@ -10,6 +10,8 @@ from fastapi import Request
 from pathlib import Path
 from typing import Dict, List, Optional
 
+from src.domain_manager import DEFAULT_PHASE_DEFINITIONS
+
 logger = logging.getLogger(__name__)
 
 
@@ -21,7 +23,7 @@ class KnowledgePointManager:
     
     def get_knowledge_points_file(self, domain_id: Optional[str] = None) -> Path:
         """获取知识点配置文件路径"""
-        target_domain = domain_id or self.domain_manager.current_domain_id
+        target_domain = domain_id or self.domain_manager.domain_id
         return self.domain_manager.domains_dir / target_domain / 'knowledge_points.json'
     
     def load_knowledge_points(self, domain_id: Optional[str] = None) -> List[Dict]:
@@ -34,7 +36,7 @@ class KnowledgePointManager:
         try:
             data = json.loads(kp_file.read_text(encoding='utf-8'))
             return data.get('knowledge_points', [])
-        except Exception as e:
+        except (json.JSONDecodeError, OSError) as e:
             logger.error(f"加载知识点配置失败: {e}")
             return []
     
@@ -195,12 +197,7 @@ def register_knowledge_point_routes(app, domain_manager, learning_profile, llm_c
         
         assessment_result = assessor.evaluate_answers(questions, user_answers)
         
-        phase_definitions = domain_manager.skills_config.get('phase_definitions', [
-            {"name": "完全新手", "range": [0, 20]},
-            {"name": "入门", "range": [21, 50]},
-            {"name": "进阶", "range": [51, 80]},
-            {"name": "精通", "range": [81, 100]}
-        ])
+        phase_definitions = domain_manager.skills_config.get('phase_definitions', DEFAULT_PHASE_DEFINITIONS)
         
         recommended_phase = assessor.recommend_start_phase(assessment_result, phase_definitions)
         

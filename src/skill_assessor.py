@@ -5,9 +5,13 @@
 - 推荐起始学习阶段
 """
 import json
+import asyncio
 import logging
 from typing import Dict, List, Optional, Tuple
 from pathlib import Path
+import httpx
+
+from src.response_parser import ResponseParser
 
 logger = logging.getLogger(__name__)
 
@@ -63,7 +67,7 @@ class SkillAssessor:
             logger.info(f"成功生成 {len(questions)} 道评估题目")
             return questions
             
-        except Exception as e:
+        except (ValueError, RuntimeError, httpx.HTTPError, asyncio.TimeoutError, json.JSONDecodeError, OSError) as e:
             logger.error(f"生成评估问卷失败: {e}", exc_info=True)
             return []
     
@@ -189,32 +193,13 @@ class SkillAssessor:
     def _parse_assessment_json(self, response: str) -> List[Dict]:
         """解析评估问卷JSON
 
-        尝试从响应中提取JSON数组
+        使用 ResponseParser 统一提取JSON数组
         """
-        response = response.strip()
+        from src.response_parser import ResponseParser
 
-        if response.startswith('```'):
-            response = response.split('```', 2)[1]
-            if response.startswith('json'):
-                response = response[4:]
-            response = response.strip()
-
-        try:
-            questions = json.loads(response)
-            if isinstance(questions, list):
-                return questions
-        except json.JSONDecodeError:
-            pass
-
-        start = response.find('[')
-        end = response.rfind(']')
-        if start != -1 and end != -1 and end > start:
-            try:
-                questions = json.loads(response[start:end+1])
-                if isinstance(questions, list):
-                    return questions
-            except json.JSONDecodeError:
-                pass
+        parsed = ResponseParser.extract_json_from_response(response)
+        if isinstance(parsed, list):
+            return parsed
 
         logger.error(f"无法解析评估问卷JSON: {response[:200]}")
         return []
@@ -258,7 +243,7 @@ class SkillAssessor:
             logger.info(f"主题评估生成: {len(questions)} 题, 复杂度: {complexity}")
             return result
 
-        except Exception as e:
+        except (ValueError, RuntimeError, httpx.HTTPError, asyncio.TimeoutError, json.JSONDecodeError, OSError) as e:
             logger.error(f"生成主题评估失败: {e}", exc_info=True)
             return {}
 
@@ -283,26 +268,9 @@ class SkillAssessor:
 
     def _parse_topic_assessment_json(self, response: str) -> Dict:
         """解析主题评估JSON（包含 analysis + questions）"""
-        response = response.strip()
-
-        if response.startswith('```'):
-            response = response.split('```', 2)[1]
-            if response.startswith('json'):
-                response = response[4:]
-            response = response.strip()
-
-        try:
-            return json.loads(response)
-        except json.JSONDecodeError:
-            pass
-
-        start = response.find('{')
-        end = response.rfind('}')
-        if start != -1 and end != -1 and end > start:
-            try:
-                return json.loads(response[start:end+1])
-            except json.JSONDecodeError:
-                pass
+        parsed = ResponseParser.extract_json_from_response(response)
+        if isinstance(parsed, dict):
+            return parsed
 
         logger.error(f"无法解析主题评估JSON: {response[:200]}")
         return {}

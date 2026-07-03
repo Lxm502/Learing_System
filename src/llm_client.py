@@ -7,17 +7,14 @@ LLM客户端模块
 - 可配置超时和max_tokens
 """
 import json
+import datetime
 import httpx
 import asyncio
 import logging
-import datetime
-from pathlib import Path
 from typing import List, Dict, AsyncGenerator, Optional
 
 logger = logging.getLogger(__name__)
 
-_VERIFY_DIR = Path(__file__).parent.parent / 'logs' / 'llm_payloads'
-_VERIFY_DIR.mkdir(exist_ok=True)
 
 _DEFAULT_TIMEOUT = 60
 _DEFAULT_MAX_TOKENS = 8000
@@ -26,7 +23,7 @@ _DEFAULT_MAX_TOKENS = 8000
 class LLMClient:
     def __init__(self, config_manager=None):
         self.config_manager = config_manager
-        self.model_name = "qwen3.6-flash-2026-04-16"
+        self.model_name = ""
         self.api_key = ""
         self.base_url = ""
         self._client: Optional[httpx.AsyncClient] = None
@@ -125,9 +122,6 @@ class LLMClient:
 
         logger.debug(f"流式请求 | 模型: {self.model_name} | 消息数: {len(messages)} | max_tokens: {max_tokens}")
 
-        _verify_ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-        _verify_path = _VERIFY_DIR / f"{_verify_ts}_verify_stream.json"
-        _verify_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
 
         accumulated_content = ""
         first_token_ts = None
@@ -201,9 +195,6 @@ class LLMClient:
         headers = self._build_headers()
 
         logger.debug(f"非流式请求 | 模型: {self.model_name} | 消息数: {len(messages)} | max_tokens: {max_tokens}")
-        _verify_ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-        _verify_path = _VERIFY_DIR / f"{_verify_ts}_verify_chat.json"
-        _verify_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
 
         request_timeout = timeout if timeout is not None else self._get_timeout()
         use_dedicated_client = timeout is not None and timeout != self._get_timeout()
@@ -269,5 +260,5 @@ class LLMClient:
                 "base_url": self.base_url,
                 "response_length": len(response)
             }
-        except Exception as e:
+        except (ValueError, RuntimeError, httpx.HTTPError, asyncio.TimeoutError, json.JSONDecodeError) as e:
             return {"success": False, "error": str(e)}

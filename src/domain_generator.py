@@ -4,11 +4,13 @@
 - 创建领域目录和文件
 """
 import json
-import re
 import datetime
 import logging
 from pathlib import Path
 from typing import Dict, Optional
+
+from src.domain_manager import DEFAULT_PHASE_DEFINITIONS
+from src.response_parser import ResponseParser
 
 logger = logging.getLogger(__name__)
 
@@ -73,12 +75,7 @@ class DomainGenerator:
           - topic（专题学习）：经 API 映射为 review/focused，
             基于 skill_tree 中 initial_score 的平均分定位阶段
         """
-        phase_defs = config.get('phase_definitions') or [
-            {"name": "完全新手", "range": [0, 29]},
-            {"name": "入门", "range": [30, 59]},
-            {"name": "进阶", "range": [60, 84]},
-            {"name": "精通", "range": [85, 100]}
-        ]
+        phase_defs = config.get('phase_definitions') or DEFAULT_PHASE_DEFINITIONS
 
         # 从头开始学 → 完全新手
         if learning_mode == 'beginner':
@@ -157,7 +154,6 @@ class DomainGenerator:
     async def generate_domain_config(self, topic: str) -> Dict:
         """使用AI生成领域配置"""
         from src.prompt_loader import PromptLoader
-        from src.response_parser import ResponseParser
         loader = PromptLoader.get_instance(self.base_dir)
         prompt_template = loader.load('domain_generation', {'topic': topic})
 
@@ -216,23 +212,13 @@ class DomainGenerator:
 
         response = await self.llm_client.chat(messages, temperature=0.5)
 
-        # 解析 JSON
-        response_text = response.strip()
-        if response_text.startswith('```'):
-            response_text = response_text.split('```', 2)[1]
-            if response_text.startswith('json'):
-                response_text = response_text[4:]
-            response_text = response_text.strip()
+        # 使用 ResponseParser 统一解析 JSON
+        parsed = ResponseParser.extract_json_from_response(response)
+        if not isinstance(parsed, dict):
+            raise ValueError("专题路线图JSON解析失败: 响应不是有效的JSON对象")
 
-        json_match = re.search(r'\{.*\}', response_text, re.DOTALL)
-        json_str = json_match.group(0).strip() if json_match else response_text
-
-        try:
-            config = json.loads(json_str)
-            config = self._ensure_domain_config(config, user_input)
-            return config
-        except json.JSONDecodeError as e:
-            raise ValueError(f"专题路线图JSON解析失败: {e}")
+        config = self._ensure_domain_config(parsed, user_input)
+        return config
     
     def _ensure_domain_config(self, config: Dict, topic: str) -> Dict:
         """确保配置包含完整的领域结构，处理AI返回knowledge_point格式的情况"""
@@ -285,12 +271,7 @@ class DomainGenerator:
                     {"id": "experience_level", "name": "经验水平", "type": "select", "options": ["零基础", "有基础", "有经验"], "default": ""},
                     {"id": "goal", "name": "学习目标", "type": "text", "options": [], "default": ""}
                 ],
-                "phase_definitions": [
-                    {"name": "完全新手", "range": [0, 20]},
-                    {"name": "入门", "range": [21, 50]},
-                    {"name": "进阶", "range": [51, 80]},
-                    {"name": "精通", "range": [81, 100]}
-                ],
+                "phase_definitions": DEFAULT_PHASE_DEFINITIONS,
                 "learning_path_prompt": f"你是一位资深{kp_name}导师，使用苏格拉底教学法引导用户。"
             }
             logger.info(f"将knowledge_point格式转换为完整领域配置: {kp_name}")
@@ -312,12 +293,7 @@ class DomainGenerator:
             config['background_fields'] = []
         
         if 'phase_definitions' not in config:
-            config['phase_definitions'] = [
-                {"name": "完全新手", "range": [0, 20]},
-                {"name": "入门", "range": [21, 50]},
-                {"name": "进阶", "range": [51, 80]},
-                {"name": "精通", "range": [81, 100]}
-            ]
+            config['phase_definitions'] = DEFAULT_PHASE_DEFINITIONS
         
         if 'learning_path_prompt' not in config:
             config['learning_path_prompt'] = f"你是一位资深{config.get('domain_name', topic)}导师。"

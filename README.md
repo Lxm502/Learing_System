@@ -1,168 +1,97 @@
-# CFP Exam Study Repository
+# 学习助手
 
-🎉 **I PASSED the CFP Exam on November 10, 2025!** 🎉
+基于 FastAPI 的智能学习路径系统，使用苏格拉底式教学法帮助用户循序渐进地掌握任意知识领域。
 
-This is my personal study repository that helped me pass the Certified Financial Planner (CFP) exam on my second attempt. After failing in November 2024, I rebuilt my study approach using AI-powered guided learning with Claude Code - and it made all the difference.
+## 核心功能
 
-**Thanks to AI and Claude Code**, I went from a failed attempt to **82% mastery** (60/73 topics) across 23 focused study sessions, ultimately passing the exam.
+- **领域管理**：按需生成学习领域的技能树与知识体系（`domains/`）
+- **能力评估**：通过选择题快速定位用户的当前水平和薄弱环节
+- **个性化学习**：根据评估结果生成学习路线，并在对话中动态调整教学策略
+- **苏格拉底式辅导**：不直接给答案，通过提问引导用户思考
+- **进度追踪**：记录学习历史、技能分数、知识盲区和薄弱点
+- **知识总结**：自动汇总会话内容，生成阶段性复习材料
+- **上下文压缩**：在对话轮数增多时智能压缩历史，控制 LLM 调用成本
 
-**Let's connect on LinkedIn**: [linkedin.com/in/chenran818](https://linkedin.com/in/chenran818) ,**Twitter(X)** [https://x.com/chenran818](https://x.com/chenran818) 和 **知乎**[https://www.zhihu.com/people/chenran](https://www.zhihu.com/people/chenran)
+## 技术栈
 
----
+- **后端**：FastAPI + Uvicorn
+- **前端**：Jinja2 模板（`templates/index.html`）
+- **LLM 接入**：支持通义千问、文心一言、DeepSeek、ChatGPT、Claude 等 10+ 家厂商，通过 `config.json` 切换
+- **语言**：Python 3
 
-**Final Exam Stats**:
-- **Exam Date**: November 10, 2025 ✅ PASSED
-- **Final Progress**: 82% (60/73 CFP topics mastered)
-- **Study Sessions**: 23 sessions (Oct 11 - Nov 7, 2025)
-- **Study Materials**: 2024 Dalton Review slides (not included in repo)
-
-## How This Works
-
-This repository uses Claude Code as an interactive CFP exam tutor that:
-- Teaches using the Socratic method (asking what you know first)
-- Provides concise (~200 word) explanations
-- Verifies your understanding with follow-up questions
-- Adapts teaching style based on your responses
-- **Tracks every learning session to personalize your study experience**
-
-## Repository Structure
+## 项目结构
 
 ```
-/sessions/                    # 23 daily learning sessions documented
-  /2025-10-11/               # One folder per study day
-  /2025-10-17/               # Sessions from Oct 11 - Nov 7
-  /2025-11-07/
-  SESSION-TEMPLATE.md        # Template for documenting sessions
-
-/progress/                    # Single source of truth for exam prep
-  cfp-study-tracker.md       # Comprehensive tracker with:
-                             # - All 73 CFP topics mapped
-                             # - Topics mastered (60/73)
-                             # - Knowledge gaps identified
-                             # - Study plan for remaining days
-
-CLAUDE.md                     # AI tutor instructions (Socratic method)
-README.md                     # This file
+├── main.py                     # 服务入口
+├── config.json                 # LLM 提供商与系统配置（含 API Key，勿提交到仓库）
+├── README.md                   # 本文件
+├── prompts/                    # LLM Prompt 模板
+│   ├── system_prompt.txt       # 苏格拉底导师主提示词
+│   ├── domain_generation.txt   # 领域配置生成
+│   ├── skill_assessment.txt    # 技能评估问卷
+│   ├── topic_assessment.txt    # 主题评估问卷
+│   └── topic_roadmap.txt       # 学习路线图生成
+├── domains/                    # 学习领域知识库
+│   └── {domain_id}/
+│       └── skills.json         # 领域技能树与知识点定义
+├── src/                        # 后端源码
+│   ├── api/                    # RESTful API 路由
+│   ├── config.py               # 配置管理
+│   ├── domain_generator.py     # 领域/路线图生成
+│   ├── domain_manager.py       # 领域数据管理
+│   ├── learning_profile.py     # 用户画像与进度
+│   ├── llm_client.py           # 大模型客户端
+│   ├── prompt_loader.py        # Prompt 模板加载
+│   ├── system_prompt_manager.py# 领域 system prompt 维护
+│   ├── knowledge_summarizer.py # 知识总结
+│   ├── skill_assessor.py       # 能力评估
+│   └── context_manager.py      # 上下文压缩
+├── templates/                  # Web 页面模板
+└── test/                       # 单元测试
 ```
 
-## How to Use
+## 快速开始
 
-### Daily Study Sessions
+1. 安装依赖（请根据实际环境安装）：
 
-1. Open Claude Code in this repository
-2. Ask questions about CFP topics naturally - just like talking to a tutor
-3. Answer the comprehension check questions Claude asks
-4. After each session, Claude will automatically document:
-   - What you learned
-   - What you struggled with
-   - What you mastered
-   - What to review next
-
-### Review Sessions
-
-When you want to review, simply ask Claude:
-- "Let's review topics I've struggled with"
-- "What should I focus on today?"
-- "Quiz me on my weak areas"
-- "Show me my progress"
-
-Claude will read your session history and create a personalized review based on your past performance.
-
-### Track Your Progress
-
-View your comprehensive study tracker at `/progress/cfp-study-tracker.md` to see:
-- Overall exam readiness (currently 82%)
-- Which domains are complete (4 major domains ✅)
-- Remaining knowledge gaps
-- Prioritized study plan for exam day
-
-## Study Philosophy
-
-**Guided Learning Approach:**
-- Conversational and judgment-free
-- Builds on your existing knowledge
-- Checks understanding before moving forward
-- Adapts to your learning style
-- Focuses on deep understanding, not just memorization
-
-## Study Materials
-
-I used the **2024 Dalton Review Slides** for my preparation (not included in this repo due to copyright). You can use your own CFP study materials - the AI tutor methodology works with any content.
-
-## Free Study Resources
-
-In addition to the Dalton Review materials, here are some excellent **free resources** that can supplement your CFP exam prep:
-
-**Podcasts & Audio:**
-- [Open Exam Prep Podcast](https://open.spotify.com/show/55EmWfdtPaK641q4Rk3mI1) - Free CFP exam prep podcast on Spotify
-- [Financial Planning Essentials Playlist](https://open.spotify.com/playlist/6GUIZvnpaiOiYmXkanqwZ8) - Study music playlist on Spotify
-
-**Video Content:**
-- [Open Exam Prep YouTube](https://www.youtube.com/@Open-exam-prep) - Free video content covering CFP exam topics
-
-**Website:**
-- [open-exam-prep.com](https://open-exam-prep.com/) - Additional free resources and study materials
-
-These free resources are great for passive learning during commutes, workouts, or downtime.
-
-## Key Features
-
-**Personalized Learning**:
-- 23 documented study sessions with detailed notes
-- Socratic teaching method (builds on what you already know)
-- Adaptive explanations based on your responses
-- Practice problems tailored to your weak areas
-
-**Comprehensive Tracking**:
-- Every session automatically documented
-- Knowledge gaps identified and tracked
-- Topics mastered with confidence levels
-- Progress measured against exam weights
-
-**Evidence-Based Approach**:
-- All answers verified with authoritative sources (IRS.gov, CFP Board)
-- No guessing on technical questions
-- Citations provided for complex rules
-- Focus on understanding "why" not just "what"
-
-## How to Use This Repository for Your Own CFP Exam Prep
-
-Want to use this AI-powered study system for your own CFP exam preparation? It's simple:
-
-1. **Clone this repository**:
    ```bash
-   git clone https://github.com/chenran818/CFP-Study.git
-   cd CFP-Study
+   pip install fastapi uvicorn jinja2 aiohttp python-multipart
    ```
 
-2. **Clear my study history** (start fresh):
+2. 配置 LLM：
+
+   复制 `config.example.json` 为 `config.json`，在对应提供商下填入 `api_key`，并将 `active_provider` 改为目标提供商名称。
+
+   > ⚠️ `config.json` 包含敏感凭证，已加入 `.gitignore`，请勿提交到公共仓库。
+
+3. 启动服务：
+
    ```bash
-   rm -rf progress/ sessions/
+   python main.py
    ```
 
-3. **Run Claude Code**:
-   ```bash
-   claude-code
-   ```
+   服务默认运行在 `http://localhost:8081`，并会自动打开浏览器。
 
-4. **That's it!** Start asking CFP questions and Claude will:
-   - Teach you using the Socratic method
-   - Create new `progress/` and `sessions/` folders automatically
-   - Track your learning journey just like it did for me
-   - Adapt to your learning style
+## 主要 API
 
-The `CLAUDE.md` file contains all the instructions for how Claude should tutor you. **It works magically!**
+| 路径 | 说明 |
+| --- | --- |
+| `GET /` | Web 首页 |
+| `POST /api/domains/generate` | 根据主题生成学习领域配置 |
+| `GET /api/domains` | 列出已有领域 |
+| `POST /api/assess` | 对指定领域进行能力评估 |
+| `POST /api/topics/assess` | 对任意主题进行快速评估 |
+| `POST /api/topics/generate-roadmap` | 基于主题与评估结果生成学习路线 |
+| `POST /api/chat` | 与苏格拉底导师对话 |
+| `POST /api/summarize` | 生成某领域的知识总结 |
 
-## Getting Started
+## 添加新领域
 
-Just start a conversation with Claude Code and ask your first CFP question. Claude will guide you from there while automatically tracking your progress.
+1. 在 `domains/` 下新建文件夹，命名格式为 `{领域}_{主题}`，例如 `python_object_oriented_programming`。
+2. 在该文件夹中创建 `skills.json`，定义核心技能、子技能、知识点分类、阶段与背景字段。
+3. 重启服务后即可在首页选择该领域开始学习。
 
----
+## 注意事项
 
-## About the Author
-
-After failing the CFP exam in November 2024, I knew I needed a different approach. Traditional study methods weren't working for me. Using Claude Code as my AI study partner transformed my preparation - the Socratic teaching method, personalized feedback, and systematic progress tracking made complex financial planning concepts finally click.
-
-If you're preparing for the CFP exam or any professional certification, I hope this repository inspires you to leverage AI tools in your learning journey.
-
-**Connect with me**: [linkedin.com/in/chenran818](https://linkedin.com/in/chenran818)
+- 生成新领域配置时 LLM 调用时间较长，已在 `src/domain_generator.py` 中单独延长至 180 秒超时。
+- 会话记录、用户画像和知识总结分别保存在 `sessions/`、`profiles/` 和 `domains/{id}/` 中，建议定期备份。

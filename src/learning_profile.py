@@ -27,7 +27,7 @@ class LearningProfile:
             return self._create_initial_profile()
         try:
             return json.loads(json_file.read_text(encoding='utf-8'))
-        except Exception:
+        except (json.JSONDecodeError, OSError):
             return self._create_initial_profile()
     
     def _save_learning_progress(self):
@@ -56,7 +56,7 @@ class LearningProfile:
                 if line.strip():
                     entries.append(json.loads(line))
             return entries
-        except Exception as e:
+        except (json.JSONDecodeError, OSError) as e:
             logger.warning(f"加载历史记录失败: {e}")
             return []
     

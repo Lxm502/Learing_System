@@ -3,8 +3,11 @@
 - /api/topics/assess: 专题学习第一步，单次LLM调用返回主题分析+评估题目
 - /api/topics/generate-roadmap: 专题学习第二步，根据评估结果生成个性化路线图
 """
+import json
+import asyncio
 import logging
 from fastapi import Request
+import httpx
 
 logger = logging.getLogger(__name__)
 
@@ -47,7 +50,7 @@ def register_topic_routes(app, domain_manager, domain_generator, learning_profil
                 "questions": questions,
                 "total_questions": len(questions)
             }
-        except Exception as e:
+        except (ValueError, RuntimeError, httpx.HTTPError, asyncio.TimeoutError, json.JSONDecodeError, OSError) as e:
             logger.error(f"专题评估失败: {e}", exc_info=True)
             return {"error": f"生成失败: {str(e)}"}
 
@@ -96,6 +99,6 @@ def register_topic_routes(app, domain_manager, domain_generator, learning_profil
                 "assessment_result": assessment_result,
                 "message": f"已为 '{user_input}' 生成个性化学习路线图"
             }
-        except Exception as e:
+        except (ValueError, RuntimeError, httpx.HTTPError, asyncio.TimeoutError, json.JSONDecodeError, OSError) as e:
             logger.error(f"生成专题路线图失败: {e}", exc_info=True)
             return {"error": f"生成失败: {str(e)}"}

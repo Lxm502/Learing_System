@@ -115,7 +115,7 @@ class PromptBuilder:
                     summary_text = summary_text.get('summary', '') or summary_text.get('key_points', '')
                 if summary_text:
                     context_parts.append(f"## 前期知识总结\n{summary_text}")
-            except Exception:
+            except (json.JSONDecodeError, OSError):
                 pass
 
         variables['context'] = '\n\n'.join(context_parts)

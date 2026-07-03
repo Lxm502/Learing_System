@@ -81,11 +81,11 @@ class TestDomainManager:
         profiles_dir.mkdir(parents=True)
         
         domains_dir = temp_dir / 'domains'
-        (domains_dir / 'data_analysis').mkdir(parents=True)
-        (domains_dir / 'data_analysis' / 'skills.json').write_text(
-            json.dumps({"domain_id": "data_analysis", "domain_name": "数据分析", "skill_tree": {"core_skills": [], "sub_skill_groups": []}}, ensure_ascii=False),
+        (domains_dir / 'machine_learning').mkdir(parents=True)
+        (domains_dir / 'machine_learning' / 'skills.json').write_text(
+            json.dumps({"domain_id": "machine_learning", "domain_name": "机器学习", "skill_tree": {"core_skills": [], "sub_skill_groups": []}}, ensure_ascii=False),
             encoding='utf-8'
         )
         
         manager = DomainManager(temp_dir)
-        assert manager.domain_id == 'data_analysis'
+        assert manager.domain_id == 'machine_learning'

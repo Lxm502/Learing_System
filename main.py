@@ -108,8 +108,8 @@ if __name__ == "__main__":
     import webbrowser
     import threading
     
-    port = 8081
-    host = "0.0.0.0"
+    port = int(os.environ.get("PORT", "8081"))
+    host = os.environ.get("HOST", "0.0.0.0")
     
     if not os.environ.get("NO_BROWSER"):
         def open_browser():

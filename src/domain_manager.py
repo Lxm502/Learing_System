@@ -12,6 +12,13 @@ from typing import Dict, Optional
 
 logger = logging.getLogger(__name__)
 
+DEFAULT_PHASE_DEFINITIONS = [
+    {"name": "完全新手", "range": [0, 25]},
+    {"name": "入门", "range": [26, 50]},
+    {"name": "进阶", "range": [51, 75]},
+    {"name": "精通", "range": [76, 100]}
+]
+
 
 class DomainManager:
     def __init__(self, base_dir: Path, config_manager=None):
@@ -39,11 +46,8 @@ class DomainManager:
                 domain_id = data.get('active_domain', '')
                 if domain_id and (self.domains_dir / domain_id).exists():
                     return domain_id
-            except Exception:
+            except (json.JSONDecodeError, OSError):
                 pass
-
-        if (self.domains_dir / 'data_analysis').exists():
-            return 'data_analysis'
 
         domains = sorted([d.name for d in self.domains_dir.iterdir() if d.is_dir()])
         return domains[0] if domains else 'default'
@@ -56,7 +60,7 @@ class DomainManager:
             return self._create_default_skills_config()
         try:
             return json.loads(skills_file.read_text(encoding='utf-8'))
-        except Exception as e:
+        except (json.JSONDecodeError, OSError) as e:
             logger.error(f"加载领域配置失败: {e}")
             return self._create_default_skills_config()
     
@@ -75,12 +79,7 @@ class DomainManager:
                 "sub_skill_groups": []
             },
             "background_fields": [],
-            "phase_definitions": [
-                {"name": "完全新手", "range": [0, 30]},
-                {"name": "入门", "range": [31, 60]},
-                {"name": "进阶", "range": [61, 85]},
-                {"name": "精通", "range": [86, 100]}
-            ],
+            "phase_definitions": DEFAULT_PHASE_DEFINITIONS,
             "learning_path_prompt": "你是一个专业的学习助手，请用苏格拉底教学法引导用户思考。"
         }
     
@@ -112,7 +111,7 @@ class DomainManager:
         if active_file.exists():
             try:
                 data = json.loads(active_file.read_text(encoding='utf-8'))
-            except Exception:
+            except (json.JSONDecodeError, OSError):
                 data = {"active_domain": None, "domain_history": []}
         else:
             data = {"active_domain": None, "domain_history": []}
@@ -168,7 +167,7 @@ class DomainManager:
                     shutil.rmtree(dir_path)
                     deleted_items.append(dir_name)
                     logger.info(f"已删除{dir_name}: {dir_path}")
-                except Exception as e:
+                except OSError as e:
                     logger.error(f"删除{dir_name}失败: {e}")
                     return {"success": False, "error": f"删除{dir_name}失败: {e}"}
         
@@ -180,7 +179,7 @@ class DomainManager:
                 history = data.get('domain_history', [])
                 data['domain_history'] = [h for h in history if h.get('domain_id') != domain_id]
                 active_file.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
-            except Exception as e:
+            except (json.JSONDecodeError, OSError) as e:
                 logger.warning(f"更新历史记录失败: {e}")
         
         logger.info(f"领域删除完成: {domain_id}, 删除了: {', '.join(deleted_items)}")
@@ -205,6 +204,6 @@ class DomainManager:
                                 "name": config.get('domain_name', d.name),
                                 "icon": config.get('domain_icon', '📚')
                             })
-                        except Exception:
+                        except (json.JSONDecodeError, OSError):
                             domain_list.append({"id": d.name, "name": d.name, "icon": "📚"})
         return domain_list

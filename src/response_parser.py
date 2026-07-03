@@ -19,21 +19,32 @@ class ResponseParser:
         json_match = re.search(r'```(?:json)?\s*(.*?)\s*```', response, re.DOTALL)
         if json_match:
             return json_match.group(1).strip()
-        json_match = re.search(r'\{.*\}', response, re.DOTALL)
-        if json_match:
-            return json_match.group(0).strip()
+
+        # 同时尝试匹配对象和数组，选择最先出现的外层结构
+        obj_match = re.search(r'\{.*\}', response, re.DOTALL)
+        arr_match = re.search(r'\[.*\]', response, re.DOTALL)
+
+        if obj_match and arr_match:
+            if obj_match.start() <= arr_match.start():
+                return obj_match.group(0).strip()
+            return arr_match.group(0).strip()
+        if obj_match:
+            return obj_match.group(0).strip()
+        if arr_match:
+            return arr_match.group(0).strip()
         return None
 
-    def extract_json_from_response(self, response: str) -> Optional[Dict]:
-        """从响应中提取JSON"""
-        json_str = self.extract_json_str(response)
+    @staticmethod
+    def extract_json_from_response(response: str) -> Optional[Any]:
+        """从响应中提取JSON（支持对象和数组）"""
+        json_str = ResponseParser.extract_json_str(response)
         if json_str is None:
             return None
-        
+
         json_str = json_str.replace('\n', ' ').strip()
         json_str = re.sub(r',\s*([}\]])', r'\1', json_str)
         json_str = re.sub(r',\s*$', '', json_str)
-        
+
         try:
             parsed = json.loads(json_str)
             # 统一处理 session_update 包装

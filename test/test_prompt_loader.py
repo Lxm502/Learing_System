@@ -22,7 +22,7 @@ class TestPromptLoader:
     def test_load_template(self, prompt_loader):
         """测试加载模板文件"""
         content = prompt_loader.load('skill_assessment')
-        assert '评估技能' in content
+        assert '评估目标' in content
         assert '{skill_list}' in content
 
     def test_load_template_with_variables(self, prompt_loader):
@@ -33,10 +33,10 @@ class TestPromptLoader:
             'background_info': '无编程经验',
             'question_count': '5'
         })
-        assert '评估技能：语法基础, 面向对象' in content
-        assert '模式：beginner' in content
-        assert '背景：无编程经验' in content
-        assert '题目数：5' in content
+        assert '知识点列表: 语法基础, 面向对象' in content
+        assert '目标学习模式: beginner' in content
+        assert '用户背景: 无编程经验' in content
+        assert '评估题目数量: 5' in content
 
     def test_load_nonexistent_template(self, prompt_loader):
         """测试加载不存在的模板应抛出异常"""
@@ -47,7 +47,7 @@ class TestPromptLoader:
         """测试热更新模板"""
         # 先加载一次，确认内容
         content_before = prompt_loader.load('skill_assessment')
-        assert '评估技能' in content_before
+        assert '评估目标' in content_before
 
         # 修改模板文件
         prompts_dir = setup_domain['base_dir'] / 'prompts'
