@@ -25,8 +25,10 @@ from src.skill_assessor import SkillAssessor
 from src.prompt_loader import PromptLoader
 from src.system_prompt_manager import SystemPromptManager
 from src.context_manager import LearningContextCompressor
+from src.exercise_session import ExerciseSession
 from src.api.routes import register_all_routes
 from src.api.topics import register_topic_routes
+from src.api.exercise import register_exercise_routes
 
 # 项目根目录
 BASE_DIR = Path(__file__).parent
@@ -64,6 +66,7 @@ response_parser = ResponseParser()
 summarizer = KnowledgeSummarizer(llm_client, BASE_DIR, config)
 prompt_loader = PromptLoader.get_instance(BASE_DIR)
 assessor = SkillAssessor(llm_client, prompt_loader, domain_manager)
+exercise_session = ExerciseSession(llm_client, prompt_loader, domain_manager, learning_profile)
 
 # 创建FastAPI应用
 app = FastAPI(
@@ -97,6 +100,12 @@ register_all_routes(
 
 # 注册专题学习路由
 register_topic_routes(app, domain_manager, domain_generator, learning_profile, assessor)
+
+# 注册自适应习题训练路由
+register_exercise_routes(
+    app, exercise_session, llm_client, learning_profile, response_parser,
+    context_engine=context_engine, assessor=assessor,
+)
 
 # 首页路由
 @app.get("/")

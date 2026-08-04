@@ -17,7 +17,10 @@ logger = logging.getLogger(__name__)
 
 
 _DEFAULT_TIMEOUT = 60
-_DEFAULT_MAX_TOKENS = 8000
+# 16000 兼容项目 12 个 provider 中最低输出能力（约 8192），
+# 翻倍冗余覆盖普通长对话场景；长输出场景（如主题评估）应显式传更大值或 None。
+# 详见：主题粒度分流评估_设计稿.md 4.2 节
+_DEFAULT_MAX_TOKENS = 16000
 
 
 class LLMClient:
@@ -26,7 +29,9 @@ class LLMClient:
         self.model_name = ""
         self.api_key = ""
         self.base_url = ""
-        self._client: Optional[httpx.AsyncClient] = None
+        # 按超时值缓存客户端连接池：避免自定义超时(120s/180s)场景每次新建 client
+        # 丢失连接池复用、重复 TLS 握手。键=超时秒数，值=对应 AsyncClient。
+        self._clients: Dict[int, httpx.AsyncClient] = {}
         # Token 用量追踪（最后一次请求）
         self.last_usage: Dict = {
             "prompt_tokens": 0,
@@ -58,20 +63,31 @@ class LLMClient:
                 return _DEFAULT_TIMEOUT
         return _DEFAULT_TIMEOUT
 
-    def _get_client(self) -> httpx.AsyncClient:
-        """获取复用的 httpx 客户端连接池"""
-        if self._client is None or self._client.is_closed:
-            timeout = self._get_timeout()
-            self._client = httpx.AsyncClient(timeout=timeout)
-            logger.debug(f"创建新的 httpx 客户端连接池 | 超时: {timeout}s")
-        return self._client
+    def _get_client(self, timeout: Optional[int] = None) -> httpx.AsyncClient:
+        """获取复用的 httpx 客户端连接池（按超时值缓存）
+
+        不同超时值对应独立连接池。stream_chat 走默认超时；chat 传入自定义超时
+        (120s/180s) 时复用对应池，避免每次新建 client 丢失 keep-alive 连接、
+        重复 TLS 握手。
+
+        Args:
+            timeout: 超时秒数；None 使用配置默认值
+        """
+        effective_timeout = timeout if timeout is not None else self._get_timeout()
+        client = self._clients.get(effective_timeout)
+        if client is None or client.is_closed:
+            client = httpx.AsyncClient(timeout=effective_timeout)
+            self._clients[effective_timeout] = client
+            logger.debug(f"创建新的 httpx 客户端连接池 | 超时: {effective_timeout}s")
+        return client
 
     async def close(self):
-        """关闭连接池"""
-        if self._client and not self._client.is_closed:
-            await self._client.aclose()
-            self._client = None
-            logger.debug("httpx 客户端连接池已关闭")
+        """关闭所有连接池"""
+        for timeout, client in list(self._clients.items()):
+            if client and not client.is_closed:
+                await client.aclose()
+        self._clients.clear()
+        logger.debug("httpx 客户端连接池已全部关闭")
 
     def _refresh_config(self):
         """刷新配置"""
@@ -197,17 +213,12 @@ class LLMClient:
         logger.debug(f"非流式请求 | 模型: {self.model_name} | 消息数: {len(messages)} | max_tokens: {max_tokens}")
 
         request_timeout = timeout if timeout is not None else self._get_timeout()
-        use_dedicated_client = timeout is not None and timeout != self._get_timeout()
-        client = httpx.AsyncClient(timeout=request_timeout) if use_dedicated_client else self._get_client()
-        try:
-            response = await client.post(
-                self.base_url,
-                headers=headers,
-                json=data
-            )
-        finally:
-            if use_dedicated_client:
-                await client.aclose()
+        client = self._get_client(timeout=request_timeout)
+        response = await client.post(
+            self.base_url,
+            headers=headers,
+            json=data
+        )
 
         if response.status_code != 200:
             raise RuntimeError(f"API 请求失败: {response.status_code} | {response.text}")

@@ -16,7 +16,12 @@
             padding: 0;
             box-sizing: border-box;
         }
-        
+
+        html {
+            overflow: hidden;
+            height: 100%;
+        }
+
         :root {
             --bg-color: #f9f9f9;
             --sidebar-bg: #fff;
@@ -48,6 +53,7 @@
             height: 100vh;
             display: flex;
             overflow: hidden;
+            position: relative;
         }
         
         /* 左侧边栏 */
@@ -189,6 +195,7 @@
             flex: 1;
             overflow-y: auto;
             padding: 1rem;
+            min-height: 0;
         }
         
         .skills-section {
@@ -797,6 +804,160 @@
             font-weight: 700;
             color: var(--accent-color);
         }
+
+        /* ===== 自适应训练样式 ===== */
+
+        /* 训练状态指示条 */
+        .training-status-bar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 0.85rem;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .training-status-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 0;
+        }
+
+        .training-badge {
+            background: rgba(255, 255, 255, 0.25);
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .training-round {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .training-title {
+            opacity: 0.9;
+            max-width: 400px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .training-exit-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 0.3rem 0.75rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background 0.2s;
+        }
+
+        .training-exit-btn:hover {
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        /* 题面卡片 */
+        .exercise-stem-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin: 0.5rem 0;
+            max-width: 100%;
+        }
+
+        .exercise-stem-header {
+            font-size: 0.8rem;
+            color: #764ba2;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .exercise-stem-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .exercise-stem-body {
+            line-height: 1.6;
+            margin-bottom: 0.75rem;
+        }
+
+        .exercise-known {
+            background: var(--bg-color);
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin: 0.5rem 0;
+            font-size: 0.9rem;
+        }
+
+        .exercise-known-title {
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .exercise-known ul {
+            margin: 0;
+            padding-left: 1.25rem;
+        }
+
+        .exercise-known li {
+            margin: 0.2rem 0;
+            line-height: 1.4;
+        }
+
+        .exercise-stem-footer {
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px dashed var(--border-color);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        /* 下一题卡片 */
+        .exercise-next-card {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+            color: var(--text-primary);
+        }
+
+        .exercise-next-card .btn-cancel {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .exercise-next-card .btn-cancel:hover {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
     </style>
 </head>
 <body>
@@ -824,6 +985,12 @@
                 <button class="btn-confirm" style="width:100%; margin-bottom:0.5rem; padding:0.6rem;" onclick="showSummaryModal()">
                     📝 知识总结
                 </button>
+                <!-- 自适应训练入口按钮（紫色渐变以区别于知识总结） -->
+                <button class="btn-confirm" id="start-exercise-btn"
+                        style="width:100%; margin-bottom:0.5rem; padding:0.6rem; background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);"
+                        onclick="showTrainingEntryModal()">
+                    🎯 自适应训练
+                </button>
                 <button class="btn-confirm" style="width:100%; padding:0.6rem;" onclick="showReviewModal()">
                     🔄 复习知识点
                 </button>
@@ -839,6 +1006,18 @@
             </svg>
         </button>
         
+        <!-- 训练状态指示条（仅训练模式下显示） -->
+        <div class="training-status-bar" id="training-status-bar" style="display:none;">
+            <div class="training-status-left">
+                <span class="training-badge" id="training-phase-badge">训练中</span>
+                <span class="training-round" id="training-round-display">R0</span>
+                <span class="training-title" id="training-exercise-title"></span>
+            </div>
+            <div class="training-status-right">
+                <button class="training-exit-btn" onclick="abandonTraining()">✕ 退出训练</button>
+            </div>
+        </div>
+
         <div class="chat-container" id="chat-container">
             <div class="empty-state" id="empty-state">
                 <h2>你好，我是学习助手</h2>
@@ -962,7 +1141,22 @@
             </div>
         </div>
     </div>
-    
+
+    <!-- 出题/评估 Loading 弹窗（耗时 LLM 调用时显示，避免误以为卡顿） -->
+    <div class="modal-overlay" id="loading-modal" style="z-index:1100;">
+        <div class="modal-content" style="max-width:380px; text-align:center; padding:2rem 1.5rem;">
+            <div style="margin-bottom:1rem; font-size:2.2rem;">⏳</div>
+            <h3 id="loading-title" style="margin:0 0 0.5rem 0; font-size:1.1rem;">AI 出题中</h3>
+            <p id="loading-message" style="margin:0 0 1rem 0; color:var(--text-secondary); font-size:0.88rem; line-height:1.5;">
+                正在调用大模型生成题目，通常需要 30-90 秒，请耐心等待...
+            </p>
+            <div style="height:4px; background:var(--border-color); border-radius:2px; overflow:hidden; position:relative;">
+                <div id="loading-progress-bar" style="position:absolute; left:0; top:0; height:100%; width:30%; background:var(--accent-color); border-radius:2px; transition:width 0.5s ease;"></div>
+            </div>
+            <p id="loading-timer" style="margin:0.75rem 0 0 0; color:var(--text-secondary); font-size:0.78rem;">已等待 0 秒</p>
+        </div>
+    </div>
+
     <!-- 复习选择弹窗 -->
     <div class="modal-overlay" id="review-modal">
         <div class="modal-content">
@@ -1041,6 +1235,44 @@
         </div>
     </div>
 
+    <!-- 自适应训练入口弹窗（选择知识点 + 是否评估） -->
+    <div class="modal-overlay" id="training-entry-modal">
+        <div class="modal-content" style="max-width:560px;">
+            <div class="modal-header">
+                <h2>🎯 自适应训练</h2>
+                <button class="modal-close" onclick="hideTrainingEntryModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <label style="display:block; margin-bottom:0.5rem; font-size:0.9rem; color:var(--text-secondary);">
+                    输入要训练的知识点（建议具体到单一技术或概念，留空则基于历史画像随机出题）
+                </label>
+                <textarea id="training-topic-input" rows="3"
+                    style="width:100%; padding:0.75rem; border:1px solid var(--border-color); border-radius:8px; background:var(--input-bg); color:var(--text-primary); font-size:0.95rem; resize:none; outline:none;"
+                    placeholder="✅ 推荐：加减法、乘法、线性代数&#10;⚠️ 不推荐：数学、统计学（知识过宽，题量多且不够精准）"></textarea>
+                <div style="margin-top:0.75rem; padding:0.75rem; background:rgba(245,158,11,0.08); border-left:3px solid #f59e0b; border-radius:4px; font-size:0.82rem; color:var(--text-secondary); line-height:1.5;">
+                    💡 <strong>粒度建议</strong>：主题越具体，出题越精准。<br>
+                    • 大主题（如"数学"）会拆分为最多 10 个子知识点，生成约 20 道评估题（约 12 分钟）<br>
+                    • 小主题（如"乘除法"）生成 5-12 道评估题（约 3-7 分钟）
+                </div>
+                <div style="margin-top:0.75rem; padding:0.75rem; background:rgba(22,119,255,0.06); border-radius:8px; font-size:0.85rem; color:var(--text-secondary); line-height:1.5;">
+                    💡 <strong>进行评估</strong>：先答题定位你的掌握程度，再针对性出题训练（更精准）<br>
+                    <strong>不进行评估</strong>：直接开始出题训练（更快，但大主题可能不够精准）
+                </div>
+                <div class="modal-actions" style="margin-top:1rem;">
+                    <button class="btn-cancel" onclick="hideTrainingEntryModal()">取消</button>
+                    <button class="btn-confirm" id="skip-assessment-btn" onclick="startTrainingWithoutAssessment()"
+                        style="background:transparent; color:var(--text-secondary); border:1px solid var(--border-color);">
+                        不进行评估
+                    </button>
+                    <button class="btn-confirm" id="do-assessment-btn" onclick="startTrainingWithAssessment()">
+                        进行评估
+                    </button>
+                </div>
+                <div id="training-entry-status" style="margin-top:0.75rem; color:var(--text-secondary); font-size:0.85rem;"></div>
+            </div>
+        </div>
+    </div>
+
     <script>
         const sidebar = document.getElementById('sidebar');
         const main = document.getElementById('main');
@@ -1055,9 +1287,20 @@
         let assessmentAnswers = {};
         let pendingDomainConfig = null;
         let isCreatingDomain = false;
+        // 评估作答分页（题数>5时启用，每页5题，抗疲劳）
+        let assessmentCurrentPage = 0;
+        const ASSESSMENT_PAGE_SIZE = 5;
+
+        // ===== 自适应习题训练状态 =====
+        let isTrainingMode = false;          // 是否处于训练模式
+        let currentExercise = null;          // 当前题目（不含 reference_answer）
+        let trainingPhase = 'IDLE';          // PRESENTING / SCAFFOLDING / CONSOLIDATE / COMPLETE
+        let trainingRound = 0;               // 当前引导轮次 0-5
 
         // 注册 marked 的 KaTeX 扩展，支持 $...$ 内联数学公式
-        marked.use(markedKatex({ nonStandard: true }));
+        // KaTeX 配置：throwOnError:false 让纯 ASCII 公式一定渲染；
+        // strict:'ignore' 容忍非致命语法。但含中文 \text{} 仍会失败，由 renderMarkdown 兜底
+        marked.use(markedKatex({ nonStandard: true, throwOnError: false, strict: 'ignore' }));
         
         function toggleSidebar() {
             sidebar.classList.toggle('collapsed');
@@ -1126,8 +1369,8 @@
             div.className = `message ${role}`;
             
             const renderedContent = role === 'assistant' 
-                ? marked.parse(stripJsonBlock(content))
-                : marked.parse(content);
+                ? renderMarkdown(stripJsonBlock(content))
+                : renderMarkdown(content);
             
             if (role === 'assistant') {
                 div.innerHTML = `
@@ -1145,99 +1388,109 @@
             chatContainer.scrollTop = chatContainer.scrollHeight;
         }
         
+        /**
+         * 通用 SSE 流式请求函数（从 sendMessage 提取，日常对话与训练共用）
+         * @param {string} url - 请求地址（/api/chat 或 /api/exercise/chat）
+         * @param {object} body - 请求体
+         * @param {function} onContent - 每次流式更新的回调，参数为(累积全文, 是否首块)
+         * @param {function} [onDone] - 流式结束回调，参数为累积全文
+         * @returns {Promise<string>} 累积全文
+         */
+        async function streamSSE(url, body, onContent, onDone) {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(body)
+            });
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let fullContent = '';
+            let hasReceivedContent = false;
+
+            while (true) {
+                const {done, value} = await reader.read();
+                if (done) break;
+
+                const text = decoder.decode(value);
+                const lines = text.split('\n');
+
+                for (const line of lines) {
+                    if (!line.startsWith('data: ')) continue;
+                    try {
+                        const data = JSON.parse(line.slice(6));
+                        if (data.content === '[DONE]') {
+                            break;
+                        }
+                        if (data.error) {
+                            throw new Error(data.error);
+                        }
+                        fullContent = data.content;
+                        onContent(fullContent, !hasReceivedContent);
+                        hasReceivedContent = true;
+                    } catch (e) {
+                        // 忽略 [DONE] 等非 JSON 行的解析失败
+                        if (e instanceof SyntaxError) continue;
+                        throw e;
+                    }
+                }
+            }
+            if (onDone) onDone(fullContent);
+            return fullContent;
+        }
+
         async function sendMessage() {
             const message = userInput.value.trim();
             if (!message || isStreaming) return;
-            
+
             addMessage('user', message);
             userInput.value = '';
             userInput.style.height = 'auto';
-            
+
             isStreaming = true;
             sendBtn.disabled = true;
-            
+
+            // 创建 AI 消息气泡（思考中占位）
             const aiDiv = document.createElement('div');
             aiDiv.className = 'message assistant';
             aiDiv.innerHTML = `
                 <div class="message-content-wrapper">
                     <div class="message-content markdown-body"><span class="typing">思考中</span></div>
-                </div>
-            `;
+                </div>`;
             chatContainer.appendChild(aiDiv);
             const contentDiv = aiDiv.querySelector('.message-content');
-            
+
             let userScrolledAway = false;
             const checkScroll = () => {
                 const { scrollTop, scrollHeight, clientHeight } = chatContainer;
                 userScrolledAway = scrollHeight - scrollTop - clientHeight > 100;
             };
             chatContainer.addEventListener('scroll', checkScroll);
-            
-            function scrollToBottom() {
-                if (!userScrolledAway) {
-                    chatContainer.scrollTop = chatContainer.scrollHeight;
-                }
-            }
-            
+            const scrollToBottom = () => {
+                if (!userScrolledAway) chatContainer.scrollTop = chatContainer.scrollHeight;
+            };
             scrollToBottom();
-            
+
             try {
-                const response = await fetch('/api/chat', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({
-                        message: message,
-                        history_count: parseInt(document.getElementById('setting-history-limit').value) || 2
-                    })
+                await streamSSE('/api/chat', {
+                    message: message,
+                    history_count: parseInt(document.getElementById('setting-history-limit').value) || 2
+                }, (fullContent, isFirst) => {
+                    if (isFirst) contentDiv.innerHTML = '';
+                    contentDiv.innerHTML = renderMarkdown(stripJsonBlock(fullContent)) + '<span class="typing"></span>';
+                    scrollToBottom();
+                }, (fullContent) => {
+                    contentDiv.innerHTML = renderMarkdown(stripJsonBlock(fullContent));
+                    scrollToBottom();
                 });
-                
-                const reader = response.body.getReader();
-                const decoder = new TextDecoder();
-                
-                let fullContent = '';
-                let hasReceivedContent = false;
-                
-                while (true) {
-                    const {done, value} = await reader.read();
-                    if (done) break;
-                    
-                    const text = decoder.decode(value);
-                    const lines = text.split('\n');
-                    
-                    for (const line of lines) {
-                        if (line.startsWith('data: ')) {
-                            try {
-                                const data = JSON.parse(line.slice(6));
-                                if (data.content === '[DONE]') {
-                                    break;
-                                }
-                                fullContent = data.content;
-                                const displayContent = stripJsonBlock(fullContent);
-                                
-                                if (!hasReceivedContent) {
-                                    contentDiv.innerHTML = '';
-                                    hasReceivedContent = true;
-                                }
-                                
-                                contentDiv.innerHTML = marked.parse(displayContent) + '<span class="typing"></span>';
-                                scrollToBottom();
-                            } catch (e) {
-                                console.warn('解析SSE行失败:', e);
-                            }
-                        }
-                    }
-                }
-                
-                chatContainer.removeEventListener('scroll', checkScroll);
-                contentDiv.innerHTML = marked.parse(stripJsonBlock(fullContent));
-                scrollToBottom();
             } catch (e) {
                 contentDiv.innerHTML = '抱歉，请求失败: ' + e.message;
             }
-            
+
+            chatContainer.removeEventListener('scroll', checkScroll);
             isStreaming = false;
             sendBtn.disabled = false;
-            
+
             await loadSidebarData();
         }
         
@@ -1257,13 +1510,72 @@
             }
         }
         
-        // 绑定事件
-        sendBtn.addEventListener('click', sendMessage);
+        // 绑定事件：根据 isTrainingMode 分流到训练作答或日常对话
+        sendBtn.addEventListener('click', () => {
+            if (isTrainingMode) {
+                sendTrainingAnswer();
+            } else {
+                sendMessage();
+            }
+        });
 
         // 自动调整输入框高度
         userInput.addEventListener('input', function() {
             this.style.height = 'auto';
             this.style.height = Math.min(this.scrollHeight, 200) + 'px';
+        });
+
+        // 回车发送（Shift+Enter 换行），按训练模式分流
+        // 翻页键拦截：该布局下 documentElement 会被内部绝对定位元素（如 KaTeX 渲染容器）撑高，
+        // 一旦 PageDown/PageUp/Home/End 冒泡到 documentElement，浏览器会滚动 viewport，导致 body
+        // 整体上移露出 html 黑色背景形成黑屏（鼠标滚动无法恢复，只能刷新）。
+        // 因此必须始终 preventDefault() 阻止默认行为，然后智能路由滚动目标：
+        // 1) textarea 可滚动且未到对应边界 → 滚动 textarea（保留多行输入时的原生体验）
+        // 2) 否则（textarea 不可滚动，或已到边界）→ 溢出到 chat-container，避免事件冒泡。
+        userInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                if (isTrainingMode) {
+                    sendTrainingAnswer();
+                } else {
+                    sendMessage();
+                }
+            } else if (e.key === 'PageDown' || e.key === 'PageUp' || e.key === 'Home' || e.key === 'End') {
+                e.preventDefault();
+                const ta = userInput;
+                const chat = document.getElementById('chat-container');
+                if (!chat) return;
+                const taScrollable = ta.scrollHeight > ta.clientHeight + 1;
+                const taAtBottom = ta.scrollTop + ta.clientHeight >= ta.scrollHeight - 1;
+                const taAtTop = ta.scrollTop <= 0;
+                const taStep = ta.clientHeight * 0.9;
+                const chatStep = chat.clientHeight * 0.9;
+                if (e.key === 'PageDown') {
+                    if (taScrollable && !taAtBottom) {
+                        ta.scrollTop = Math.min(ta.scrollTop + taStep, ta.scrollHeight);
+                    } else {
+                        chat.scrollTop = Math.min(chat.scrollTop + chatStep, chat.scrollHeight);
+                    }
+                } else if (e.key === 'PageUp') {
+                    if (taScrollable && !taAtTop) {
+                        ta.scrollTop = Math.max(ta.scrollTop - taStep, 0);
+                    } else {
+                        chat.scrollTop = Math.max(chat.scrollTop - chatStep, 0);
+                    }
+                } else if (e.key === 'Home') {
+                    if (taScrollable && !taAtTop) {
+                        ta.scrollTop = 0;
+                    } else {
+                        chat.scrollTop = 0;
+                    }
+                } else if (e.key === 'End') {
+                    if (taScrollable && !taAtBottom) {
+                        ta.scrollTop = ta.scrollHeight;
+                    } else {
+                        chat.scrollTop = chat.scrollHeight;
+                    }
+                }
+            }
         });
 
         // 新增领域弹窗 - 回车键触发生成
@@ -1335,6 +1647,8 @@
 
         async function switchDomain(domainId) {
             if (domainId === currentDomainId) return;
+            // 切换领域时退出训练模式（清理训练状态条与变量）
+            if (isTrainingMode) exitTraining();
             try {
                 const res = await fetch('/api/domains/switch', {
                     method: 'POST',
@@ -1461,23 +1775,66 @@
         function renderAssessmentQuestions(questions) {
             const container = document.getElementById('assessment-questions');
             const intro = document.getElementById('assessment-intro');
-            intro.innerHTML = `共 ${questions.length} 道选择题，请选择你认为正确的答案。完成后点击提交评估。`;
+            // 重置到第一页
+            assessmentCurrentPage = 0;
+            const totalPages = Math.ceil(questions.length / ASSESSMENT_PAGE_SIZE);
+            const needPaging = totalPages > 1;
+            intro.innerHTML = `共 ${questions.length} 道选择题，请选择你认为正确的答案。` +
+                (needPaging ? `已分页（每页 ${ASSESSMENT_PAGE_SIZE} 题），可中途提交。` : `完成后点击提交评估。`);
+            renderAssessmentPage(questions);
+        }
+
+        /** 渲染评估问卷的指定页（基于 assessmentCurrentPage） */
+        function renderAssessmentPage(questions) {
+            const container = document.getElementById('assessment-questions');
+            const totalPages = Math.ceil(questions.length / ASSESSMENT_PAGE_SIZE);
+            const needPaging = totalPages > 1;
+            const startIdx = assessmentCurrentPage * ASSESSMENT_PAGE_SIZE;
+            const endIdx = Math.min(startIdx + ASSESSMENT_PAGE_SIZE, questions.length);
+            const pageQuestions = questions.slice(startIdx, endIdx);
 
             let html = '';
-            questions.forEach((q, idx) => {
+            pageQuestions.forEach((q, i) => {
+                const globalIdx = startIdx + i; // 全局题号
+                const selectedIdx = assessmentAnswers[q.question_id];
+                // 题干与选项经 renderMarkdown 渲染（含 KaTeX 数学公式处理 + 渲染失败兜底）
+                const questionHtml = renderMarkdown(q.question || '');
                 html += `<div class="assessment-q">`;
-                html += `<div class="assessment-q-title">${idx + 1}. ${q.question}</div>`;
-                
+                html += `<div class="assessment-q-title markdown-body">${globalIdx + 1}. ${questionHtml}</div>`;
                 const options = q.options || ['选项A', '选项B', '选项C', '选项D'];
                 options.forEach((opt, oi) => {
-                    html += `<div class="assessment-option" onclick="selectAnswer('${q.question_id}', ${oi}, this)">
-                        <span style="font-weight:600; margin-right:0.5rem;">${String.fromCharCode(65 + oi)}.</span> ${opt}
+                    const selectedCls = (selectedIdx === oi) ? ' selected' : '';
+                    const optHtml = renderMarkdown(opt || '');
+                    html += `<div class="assessment-option markdown-body${selectedCls}" onclick="selectAnswer('${q.question_id}', ${oi}, this)">
+                        <span style="font-weight:600; margin-right:0.5rem;">${String.fromCharCode(65 + oi)}.</span> ${optHtml}
                     </div>`;
                 });
-                
                 html += `</div>`;
             });
+
+            // 分页控件
+            if (needPaging) {
+                const answeredCount = Object.keys(assessmentAnswers).length;
+                const unanswered = questions.length - answeredCount;
+                html += `<div style="margin-top:1rem; padding-top:0.75rem; border-top:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">`;
+                html += `<div style="display:flex; align-items:center; gap:0.5rem;">`;
+                html += `<button class="btn-cancel" onclick="changeAssessmentPage(-1)" ${assessmentCurrentPage === 0 ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}>上一页</button>`;
+                html += `<span style="font-size:0.85rem; color:var(--text-secondary);">第 ${assessmentCurrentPage + 1} / ${totalPages} 页</span>`;
+                html += `<button class="btn-cancel" onclick="changeAssessmentPage(1)" ${assessmentCurrentPage === totalPages - 1 ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}>下一页</button>`;
+                html += `</div>`;
+                html += `<span style="font-size:0.82rem; color:${unanswered > 0 ? '#f59e0b' : 'var(--text-secondary)'};">${unanswered > 0 ? `还有 ${unanswered} 题未作答` : '已全部作答'}</span>`;
+                html += `</div>`;
+            }
             container.innerHTML = html;
+        }
+
+        /** 翻页：保留已选答案（assessmentAnswers 按 question_id 累积，不因翻页丢失） */
+        function changeAssessmentPage(delta) {
+            const totalPages = Math.ceil(assessmentQuestions.length / ASSESSMENT_PAGE_SIZE);
+            const newPage = assessmentCurrentPage + delta;
+            if (newPage < 0 || newPage >= totalPages) return;
+            assessmentCurrentPage = newPage;
+            renderAssessmentPage(assessmentQuestions);
         }
 
         function selectAnswer(qId, answerIdx, el) {
@@ -1839,6 +2196,12 @@
         }
 
         function clearChat() {
+            // 安全网：若处于训练模式被外部调用，先退出训练避免状态残留
+            // exitTraining 内部会先将 isTrainingMode 置 false 再调 clearChat，故不会递归
+            if (isTrainingMode) {
+                exitTraining();
+                return;
+            }
             const chatContainer = document.getElementById('chat-container');
             chatContainer.innerHTML = `
                 <div class="empty-state" id="empty-state">
@@ -2108,7 +2471,7 @@
             
             document.getElementById('summary-title').textContent = `📝 知识总结${totalInfo}`;
             
-            document.getElementById('summary-content').innerHTML = marked.parse(summaryData.summary);
+            document.getElementById('summary-content').innerHTML = renderMarkdown(summaryData.summary);
         }
 
         async function triggerSummarize() {
@@ -2177,6 +2540,577 @@
 
         function hideReviewModal() {
             document.getElementById('review-modal').classList.remove('active');
+        }
+
+        // ==================== 自适应习题训练 ====================
+
+        // ---- 训练入口：知识点输入 + 是否评估 ----
+
+        /**
+         * 显示训练入口：先调 /status 检查是否有未完成训练
+         * - 有未完成训练：confirm 询问"恢复 / 开始新训练"
+         *   - 恢复 → resumeTraining 渲染历史状态
+         *   - 新训练 → 显示入口弹窗（/start 会覆盖旧状态）
+         * - 无未完成训练：直接显示入口弹窗
+         */
+        async function showTrainingEntryModal() {
+            document.getElementById('training-entry-status').textContent = '';
+
+            // 先检查是否有未完成训练可恢复
+            try {
+                const res = await fetch('/api/exercise/status');
+                const saved = await res.json();
+                // 有未完成训练：phase 存在且非 COMPLETE 且有题面快照
+                if (saved && saved.phase && saved.phase !== 'COMPLETE'
+                    && saved.current_exercise_snapshot
+                    && saved.current_exercise_snapshot.stem) {
+                    const lastTime = saved.last_trained_at
+                        ? new Date(saved.last_trained_at).toLocaleString('zh-CN')
+                        : '未知时间';
+                    const title = saved.current_exercise_snapshot.title || '无标题';
+                    const confirmed = confirm(
+                        `检测到未完成的训练（${lastTime}）\n` +
+                        `题目：${title}\n` +
+                        `进度：${saved.phase} / R${saved.round || 0}\n\n` +
+                        `确定 = 恢复上次训练\n取消 = 开始新训练（将覆盖旧记录）`
+                    );
+                    if (confirmed) {
+                        resumeTraining(saved);
+                        return;
+                    }
+                    // 用户选取消：fall through 显示入口弹窗（开始新训练会覆盖旧状态）
+                }
+            } catch (e) {
+                console.warn('检查未完成训练失败，直接显示入口弹窗:', e);
+            }
+
+            // 无未完成训练或检查失败：正常显示入口弹窗
+            document.getElementById('training-entry-modal').classList.add('active');
+            document.getElementById('training-topic-input').focus();
+        }
+
+        /** 隐藏训练入口模态框 */
+        function hideTrainingEntryModal() {
+            document.getElementById('training-entry-modal').classList.remove('active');
+        }
+
+        /** 进行评估：调用 /api/exercise/assess-topic，复用评估模态框作答 */
+        async function startTrainingWithAssessment() {
+            const topic = document.getElementById('training-topic-input').value.trim();
+            const statusDiv = document.getElementById('training-entry-status');
+            const doBtn = document.getElementById('do-assessment-btn');
+            const skipBtn = document.getElementById('skip-assessment-btn');
+            statusDiv.textContent = '生成评估问卷中...';
+            doBtn.disabled = true;
+            skipBtn.disabled = true;
+            showLoadingModal('AI 评估出题中', `正在为「${topic}」生成评估问卷，通常需要 30-90 秒，请耐心等待...`);
+            try {
+                const res = await fetch('/api/exercise/assess-topic', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({topic: topic})
+                });
+                const data = await res.json();
+                if (data.success && data.questions && data.questions.length > 0) {
+                    hideLoadingModal(); // 评估问卷就绪，关闭 loading（后续 broad 确认/渲染由用户驱动）
+                    // 大主题（broad_domain）二次确认：题量多，告知预估时长
+                    const topicType = data.topic_analysis?.topic_type || 'focused_topic';
+                    const questionCount = data.questions.length;
+                    if (topicType === 'broad_domain' && questionCount > 12) {
+                        const subTopicCount = data.topic_analysis?.sub_topics?.length || '?';
+                        const estimatedMinutes = Math.ceil(questionCount * 0.6); // 约36秒/题
+                        const confirmed = confirm(
+                            `检测到大主题「${data.topic_analysis?.topic_name || topic}」\n` +
+                            `将拆分为 ${subTopicCount} 个子知识点，共 ${questionCount} 道题（约 ${estimatedMinutes} 分钟）。\n\n` +
+                            `建议分页作答，中途可随时提交。是否继续？`
+                        );
+                        if (!confirmed) {
+                            statusDiv.textContent = '已取消，可细化主题后重试';
+                            return; // finally 会重新启用按钮
+                        }
+                    }
+                    // 训练评估上下文（与创建领域流程的 _topicContext 隔离）
+                    window._trainingTopicContext = {
+                        topic: topic,
+                        topic_analysis: data.topic_analysis,
+                        questions: data.questions
+                    };
+                    assessmentQuestions = data.questions;
+                    assessmentAnswers = {};
+                    document.getElementById('assessment-result').style.display = 'none';
+                    renderAssessmentQuestions(assessmentQuestions);
+                    hideTrainingEntryModal();
+                    document.getElementById('assessment-modal').classList.add('active');
+                    const submitBtn = document.getElementById('submit-assessment-btn');
+                    submitBtn.textContent = '提交评估';
+                    submitBtn.disabled = false;
+                    submitBtn.onclick = submitTrainingTopicAssessment;
+                } else {
+                    hideLoadingModal();
+                    statusDiv.textContent = `❌ ${data.error || '评估问卷生成失败，请重试或选择不进行评估'}`;
+                }
+            } catch (e) {
+                hideLoadingModal();
+                statusDiv.textContent = `❌ 网络错误: ${e.message}`;
+            } finally {
+                doBtn.disabled = false;
+                skipBtn.disabled = false;
+            }
+        }
+
+        /** 提交训练前评估：写入画像 topic_assessments，再启动带焦点的训练 */
+        async function submitTrainingTopicAssessment() {
+            const ctx = window._trainingTopicContext;
+            if (!ctx || !assessmentQuestions.length) return;
+
+            const answerArray = assessmentQuestions.map(q =>
+                assessmentAnswers[q.question_id] !== undefined ? assessmentAnswers[q.question_id] : 0
+            );
+            const btn = document.getElementById('submit-assessment-btn');
+            btn.textContent = '提交中...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/exercise/submit-topic-assessment', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        topic: ctx.topic,
+                        topic_analysis: ctx.topic_analysis,
+                        questions: ctx.questions,
+                        answers: answerArray
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    const result = data.assessment_result;
+                    const resultDiv = document.getElementById('assessment-result');
+                    resultDiv.style.display = 'block';
+                    resultDiv.innerHTML = `
+                        <div class="assessment-result-score">
+                            <div class="big-number">${result.percentage}%</div>
+                            <div style="margin-top:0.5rem;">正确 ${result.correct_count}/${result.total_questions} 题</div>
+                        </div>
+                        ${result.weak_areas && result.weak_areas.length > 0 ?
+                            `<div style="margin-top:1rem; padding:0.75rem; background:rgba(239,68,68,0.05); border-radius:8px; font-size:0.85rem;">
+                                <div style="font-weight:600; margin-bottom:0.25rem;">薄弱领域</div>
+                                ${result.weak_areas.join(', ')}
+                            </div>` : ''}
+                    `;
+                    btn.textContent = '开始训练';
+                    btn.disabled = false;
+                    btn.onclick = () => {
+                        hideAssessmentModal();
+                        window._trainingTopicContext = null;
+                        startTraining(null, ctx.topic);
+                    };
+                } else {
+                    alert(`评估提交失败: ${data.error || '未知错误'}`);
+                    btn.textContent = '提交评估';
+                    btn.disabled = false;
+                }
+            } catch (e) {
+                alert(`网络错误: ${e.message}`);
+                btn.textContent = '提交评估';
+                btn.disabled = false;
+            }
+        }
+
+        /** 不进行评估：直接以用户输入的焦点启动训练 */
+        function startTrainingWithoutAssessment() {
+            const topic = document.getElementById('training-topic-input').value.trim() || null;
+            hideTrainingEntryModal();
+            startTraining(null, topic);
+        }
+
+        /**
+         * 开始训练：调用 /api/exercise/start，渲染题面卡片
+         * @param showLoading - 是否显示 loading 弹窗（首次出题/焦点训练 true；下一题 false，题库命中秒出避免闪烁）
+         */
+        async function startTraining(skillIds = null, topicFocus = null, showLoading = true) {
+            if (isStreaming) {
+                alert('请等待当前对话完成');
+                return;
+            }
+
+            // 先清空日常对话（此时 isTrainingMode 仍为 false，clearChat 不会触发 exitTraining）
+            clearChat();
+
+            // 进入训练模式
+            isTrainingMode = true;
+
+            // 显示状态条
+            const statusBar = document.getElementById('training-status-bar');
+            statusBar.style.display = 'flex';
+            document.getElementById('training-phase-badge').textContent = '出题中';
+            document.getElementById('training-round-display').textContent = '';
+            document.getElementById('training-exercise-title').textContent = '';
+
+            // 切换输入框 placeholder
+            userInput.placeholder = '输入你的作答...';
+
+            const btn = document.getElementById('start-exercise-btn');
+            btn.disabled = true;
+            btn.textContent = '🎯 出题中...';
+            if (showLoading) {
+                const focusDesc = topicFocus ? `针对「${topicFocus}」` : '';
+                showLoadingModal('AI 训练出题中', `正在${focusDesc}生成训练题目，若题库无匹配将调用大模型，可能需要 30-90 秒...`);
+            }
+
+            try {
+                const body = {};
+                if (skillIds) body.skill_ids = skillIds;
+                if (topicFocus) body.topic_focus = topicFocus;
+                const res = await fetch('/api/exercise/start', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+
+                if (!data.success) {
+                    hideLoadingModal();
+                    alert('出题失败: ' + (data.error || '未知错误'));
+                    exitTraining();
+                    return;
+                }
+
+                currentExercise = data;
+                trainingPhase = data.phase || 'PRESENTING';
+                trainingRound = data.round || 0;
+
+                // 渲染题面卡片
+                renderExerciseStem(data);
+
+                // 更新状态条
+                updateTrainingStatusBar();
+            } catch (e) {
+                hideLoadingModal();
+                alert('网络错误: ' + e.message);
+                exitTraining();
+            } finally {
+                hideLoadingModal();
+                btn.disabled = false;
+                btn.textContent = '🎯 自适应训练';
+            }
+        }
+
+        // ---- Markdown 渲染工具（含 KaTeX 渲染失败兜底） ----
+
+        /**
+         * 渲染 Markdown 文本为 HTML，并处理 KaTeX 渲染失败的公式
+         * KaTeX 不支持 \text{} 内的中文字符，会降级输出原文带 $。
+         * 本函数扫描渲染后的 .katex 节点，若无 .katex-html 子节点说明渲染失败，
+         * 将其替换为去掉 $ 的纯文本，避免用户看到 $ 符号。
+         */
+        function renderMarkdown(text) {
+            if (!text) return '';
+            const html = marked.parse(text);
+            // 用临时容器解析 HTML，扫描渲染失败的 katex 节点
+            const tmp = document.createElement('div');
+            tmp.innerHTML = html;
+            const katexSpans = tmp.querySelectorAll('.katex');
+            katexSpans.forEach(span => {
+                // 渲染成功的 katex 含 .katex-html 子节点；失败则只有原文
+                if (!span.querySelector('.katex-html')) {
+                    const raw = span.textContent || '';
+                    // 去掉首尾 $ 符号，保留公式原文（用户至少能看到内容）
+                    const cleaned = raw.replace(/^\$+|\$+$/g, '').trim();
+                    const replacement = document.createTextNode(cleaned);
+                    span.parentNode.replaceChild(replacement, span);
+                }
+            });
+            return tmp.innerHTML;
+        }
+
+        // ---- 出题/评估 Loading 弹窗（耗时 LLM 调用时显示） ----
+
+        let _loadingTimerId = null;
+        let _loadingStartTime = 0;
+
+        /**
+         * 显示 Loading 弹窗
+         * @param {string} title - 标题（如"AI 评估出题中"）
+         * @param {string} message - 副文案（如"正在生成评估问卷..."）
+         */
+        function showLoadingModal(title = 'AI 出题中', message = '正在调用大模型生成题目，通常需要 30-90 秒，请耐心等待...') {
+            document.getElementById('loading-title').textContent = title;
+            document.getElementById('loading-message').textContent = message;
+            // 进度条重置：30% 起点，缓慢爬升到 90%（不达 100%，避免用户以为完成）
+            const bar = document.getElementById('loading-progress-bar');
+            bar.style.width = '30%';
+            bar.style.transition = 'width 8s ease-out';
+            // 下一帧再设到 90%，触发过渡
+            requestAnimationFrame(() => { bar.style.width = '90%'; });
+
+            document.getElementById('loading-modal').classList.add('active');
+            _loadingStartTime = Date.now();
+            document.getElementById('loading-timer').textContent = '已等待 0 秒';
+            // 每 1 秒更新计时
+            if (_loadingTimerId) clearInterval(_loadingTimerId);
+            _loadingTimerId = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - _loadingStartTime) / 1000);
+                document.getElementById('loading-timer').textContent = `已等待 ${elapsed} 秒`;
+            }, 1000);
+        }
+
+        /** 隐藏 Loading 弹窗 */
+        function hideLoadingModal() {
+            document.getElementById('loading-modal').classList.remove('active');
+            if (_loadingTimerId) {
+                clearInterval(_loadingTimerId);
+                _loadingTimerId = null;
+            }
+        }
+
+        /**
+         * 恢复未完成训练：用 /status 快照渲染题面 + 历史引导，不调 /start（避免覆盖）
+         * 调用时机：showTrainingEntryModal 检测到未完成训练且用户选择"恢复"
+         */
+        function resumeTraining(savedState) {
+            // 进入训练模式（复用 startTraining 的 UI 初始化，但不调 /start）
+            clearChat();
+            isTrainingMode = true;
+
+            // 显示状态条
+            const statusBar = document.getElementById('training-status-bar');
+            statusBar.style.display = 'flex';
+            document.getElementById('training-phase-badge').textContent = '恢复中';
+            document.getElementById('training-round-display').textContent = '';
+            document.getElementById('training-exercise-title').textContent = '';
+            userInput.placeholder = '输入你的作答...';
+
+            const btn = document.getElementById('start-exercise-btn');
+            btn.textContent = '🎯 自适应训练';
+
+            // 用快照重建 currentExercise + 渲染题面
+            const snap = savedState.current_exercise_snapshot || {};
+            currentExercise = {
+                exercise_id: savedState.current_exercise_id || '',
+                title: snap.title || '',
+                stem: snap.stem || '',
+                known_conditions: snap.known_conditions || [],
+                skill_ids: snap.skill_ids || [],
+                difficulty: snap.difficulty || 0.5,
+                generated: snap.generated || false,
+                phase: savedState.phase,
+                round: savedState.round || 0,
+            };
+            trainingPhase = savedState.phase || 'PRESENTING';
+            trainingRound = savedState.round || 0;
+
+            renderExerciseStem(currentExercise);
+
+            // 渲染历史引导对话（recent_turns 已剥离 JSON，只含教学内容）
+            const recentTurns = savedState.recent_turns || [];
+            recentTurns.forEach(entry => {
+                if (entry.user_answer) {
+                    addMessage('user', entry.user_answer, false);
+                }
+                if (entry.assistant_reply) {
+                    addMessage('assistant', entry.assistant_reply, false);
+                }
+            });
+
+            // 渲染更早轮次的轻量摘要（history_digest）
+            const digest = savedState.history_digest || [];
+            if (digest.length > 0) {
+                const digestText = digest.map(d => {
+                    const missing = (d.missing_clues || []).join(', ') || '无';
+                    return `R${d.round}|${d.phase}: ${d.verdict} | 缺失线索: ${missing}`;
+                }).join('\n');
+                addMessage('assistant', `📝 历史引导摘要：\n${digestText}`, false);
+            }
+
+            // 更新状态条（显示真实 phase/round）
+            updateTrainingStatusBar();
+
+            // 若恢复时已在 CONSOLIDATE 阶段，显示"下一题"按钮
+            if (trainingPhase === 'CONSOLIDATE') {
+                showNextExerciseButton();
+            }
+        }
+
+        /** 渲染题面卡片（区别于普通消息气泡） */
+        function renderExerciseStem(exercise) {
+            const div = document.createElement('div');
+            div.className = 'message assistant exercise-stem-message';
+            const knownHtml = (exercise.known_conditions && exercise.known_conditions.length > 0)
+                ? `<div class="exercise-known">
+                       <div class="exercise-known-title">已知条件</div>
+                       <ul>${exercise.known_conditions.map(c => `<li class="markdown-body">${renderMarkdown(c)}</li>`).join('')}</ul>
+                   </div>`
+                : '';
+            div.innerHTML = `
+                <div class="message-content-wrapper">
+                    <div class="exercise-stem-card">
+                        <div class="exercise-stem-header">🎯 训练题目</div>
+                        <div class="exercise-stem-title markdown-body">${renderMarkdown(exercise.title || '')}</div>
+                        <div class="exercise-stem-body markdown-body">${renderMarkdown(exercise.stem || '')}</div>
+                        ${knownHtml}
+                        <div class="exercise-stem-footer">请作答，答错不会给答案，但会引导你发现线索</div>
+                    </div>
+                </div>`;
+            chatContainer.appendChild(div);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        /** 发送训练作答：复用 streamSSE，目标 /api/exercise/chat */
+        async function sendTrainingAnswer() {
+            const answer = userInput.value.trim();
+            if (!answer || isStreaming) return;
+
+            addMessage('user', answer);
+            userInput.value = '';
+            userInput.style.height = 'auto';
+
+            isStreaming = true;
+            sendBtn.disabled = true;
+
+            // 创建 AI 引导气泡
+            const aiDiv = document.createElement('div');
+            aiDiv.className = 'message assistant';
+            aiDiv.innerHTML = `
+                <div class="message-content-wrapper">
+                    <div class="message-content markdown-body"><span class="typing">分析中</span></div>
+                </div>`;
+            chatContainer.appendChild(aiDiv);
+            const contentDiv = aiDiv.querySelector('.message-content');
+
+            let userScrolledAway = false;
+            const checkScroll = () => {
+                const { scrollTop, scrollHeight, clientHeight } = chatContainer;
+                userScrolledAway = scrollHeight - scrollTop - clientHeight > 100;
+            };
+            chatContainer.addEventListener('scroll', checkScroll);
+            const scrollToBottom = () => {
+                if (!userScrolledAway) chatContainer.scrollTop = chatContainer.scrollHeight;
+            };
+            scrollToBottom();
+
+            try {
+                await streamSSE('/api/exercise/chat', {answer: answer}, (fullContent, isFirst) => {
+                    if (isFirst) contentDiv.innerHTML = '';
+                    contentDiv.innerHTML = renderMarkdown(stripJsonBlock(fullContent)) + '<span class="typing"></span>';
+                    scrollToBottom();
+                }, (fullContent) => {
+                    contentDiv.innerHTML = renderMarkdown(stripJsonBlock(fullContent));
+                    scrollToBottom();
+                    // 从末尾 JSON 提取训练状态推进前端显示（权威值以后端为准）
+                    const meta = extractTrainingMeta(fullContent);
+                    if (meta) {
+                        if (meta.verdict === 'correct' || meta.converged) {
+                            trainingPhase = 'CONSOLIDATE';
+                        } else {
+                            trainingPhase = 'SCAFFOLDING';
+                            trainingRound = (meta.ladder_round || trainingRound) + 1;
+                        }
+                        updateTrainingStatusBar();
+                        // 收敛后显示"下一题"按钮
+                        if (trainingPhase === 'CONSOLIDATE') {
+                            showNextExerciseButton();
+                        }
+                    }
+                });
+                await loadSidebarData();  // 刷新侧边栏技能进度
+            } catch (e) {
+                contentDiv.innerHTML = '请求失败: ' + e.message;
+            }
+
+            chatContainer.removeEventListener('scroll', checkScroll);
+            isStreaming = false;
+            sendBtn.disabled = false;
+        }
+
+        /** 从 LLM 回复末尾提取 training_meta（前端预览，权威值以后端为准） */
+        function extractTrainingMeta(fullContent) {
+            const match = fullContent.match(/```json\s*([\s\S]*?)```/);
+            if (!match) return null;
+            try {
+                const json = JSON.parse(match[1]);
+                return json.session_update?.training_meta || json.training_meta || null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        /** 更新训练状态指示条 */
+        function updateTrainingStatusBar() {
+            const phaseMap = {
+                'PRESENTING': '出题',
+                'SCAFFOLDING': '引导中',
+                'CONSOLIDATE': '复盘',
+                'COMPLETE': '完成'
+            };
+            document.getElementById('training-phase-badge').textContent = phaseMap[trainingPhase] || trainingPhase;
+            document.getElementById('training-round-display').textContent =
+                trainingPhase === 'SCAFFOLDING' ? `R${trainingRound}` : '';
+            document.getElementById('training-exercise-title').textContent = currentExercise?.title || '';
+        }
+
+        /** 显示"下一题"按钮（CONSOLIDATE 阶段） */
+        function showNextExerciseButton() {
+            // 避免重复插入
+            const existing = document.getElementById('next-exercise-prompt');
+            if (existing) existing.remove();
+
+            const div = document.createElement('div');
+            div.className = 'message assistant';
+            div.id = 'next-exercise-prompt';
+            div.innerHTML = `
+                <div class="message-content-wrapper">
+                    <div class="exercise-next-card">
+                        <div>本轮训练结束，是否继续下一题？</div>
+                        <div style="margin-top:0.75rem;">
+                            <button class="btn-confirm" onclick="nextExercise()">🎯 下一题</button>
+                            <button class="btn-cancel" style="margin-left:0.5rem;" onclick="exitTraining()">结束训练</button>
+                        </div>
+                    </div>
+                </div>`;
+            chatContainer.appendChild(div);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        /** 下一题：调用 /api/exercise/start 重新选题（不显示 loading，题库命中秒出） */
+        async function nextExercise() {
+            const prompt = document.getElementById('next-exercise-prompt');
+            if (prompt) prompt.remove();
+            await startTraining(null, null, false);
+        }
+
+        /**
+         * 放弃训练：调后端 /abandon 清理 training_state + 退出训练模式
+         * 与 exitTraining 区别：abandonTraining 清理后端状态（用户主动放弃），
+         * exitTraining 仅清前端（CONSOLIDATE 阶段"结束训练"用，保留后端可恢复）
+         */
+        async function abandonTraining() {
+            if (!isTrainingMode) return;
+            const confirmed = confirm('确认放弃当前训练？\n本次训练进度将被清理，无法恢复。');
+            if (!confirmed) return;
+            try {
+                await fetch('/api/exercise/abandon', { method: 'POST' });
+            } catch (e) {
+                console.warn('清理后端训练状态失败:', e);
+            }
+            exitTraining();
+        }
+
+        function exitTraining() {
+            isTrainingMode = false;
+            currentExercise = null;
+            trainingPhase = 'IDLE';
+            trainingRound = 0;
+            document.getElementById('training-status-bar').style.display = 'none';
+            userInput.placeholder = '发送消息...';
+            // 此时 isTrainingMode 已为 false，clearChat 不会再次触发 exitTraining
+            const chatContainer = document.getElementById('chat-container');
+            chatContainer.innerHTML = `
+                <div class="empty-state" id="empty-state">
+                    <h2>开始新的学习旅程</h2>
+                    <p>有什么可以帮你的吗？</p>
+                </div>
+            `;
+            conversationHistory = [];
         }
 
         // 初始化领域切换器

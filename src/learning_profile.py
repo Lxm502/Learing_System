@@ -29,6 +29,21 @@ class LearningProfile:
             return json.loads(json_file.read_text(encoding='utf-8'))
         except (json.JSONDecodeError, OSError):
             return self._create_initial_profile()
+
+    def reload(self):
+        """切换领域后重新加载本领域的画像与历史
+
+        DomainManager.switch_domain 只更新自身路径字段，本实例缓存的
+        history_file/learning_progress/_history 仍是旧领域快照，必须显式刷新：
+          - history_file 指向新领域 profile_dir
+          - learning_progress 从新领域 learning_profile.json 重新加载
+          - _history 从新领域 history.jsonl 重新加载
+        供 src/api/domains.py 的 switch/create/delete 路由调用。
+        """
+        self.history_file = self.domain_manager.profile_dir / 'history.jsonl'
+        self.learning_progress = self._load_learning_progress()
+        self._history = self._load_history()
+        logger.info(f"画像已重载 | 领域: {self.domain_manager.domain_id}")
     
     def _save_learning_progress(self):
         """保存学习进度（主文件不包含 history、version 等元数据）"""
@@ -120,7 +135,8 @@ class LearningProfile:
                 "blind_spots": [],
                 "next_steps": []
             },
-            "learning_records": []
+            "learning_records": [],
+            "topic_assessments": []
         }
     
     def update_progress(self, session_data: Dict, user_question: str = ""):
@@ -261,7 +277,67 @@ class LearningProfile:
             score = core.get(skill['id'], 0)
             parts.append(f"{skill['name']}: {score}%")
         return "\n".join(parts)
-    
+
+    # ──────────────────────────────────────────────────────
+    # 自由知识点评估记录（topic_assessments）
+    # ──────────────────────────────────────────────────────
+
+    def add_topic_assessment(
+        self,
+        topic: str,
+        topic_analysis: Dict,
+        assessment_result: Dict,
+    ) -> None:
+        """追加一次自由知识点评估记录到画像（不入 skills.core）
+
+        Args:
+            topic: 用户输入的原始主题文本
+            topic_analysis: LLM 返回的主题分析（含 topic_name/topic_type/complexity）
+            assessment_result: evaluate_answers 返回的评估结果
+        """
+        entry = {
+            "topic": topic,
+            "topic_name": topic_analysis.get("topic_name", topic),
+            "topic_type": topic_analysis.get("topic_type", ""),
+            "complexity": topic_analysis.get("complexity", ""),
+            "assessed_at": datetime.datetime.now().isoformat(),
+            "percentage": assessment_result.get("percentage", 0),
+            "correct_count": assessment_result.get("correct_count", 0),
+            "total_questions": assessment_result.get("total_questions", 0),
+            "skill_scores": assessment_result.get("skill_scores", {}),
+            "weak_areas": assessment_result.get("weak_areas", []),
+            "wrong_questions_digest": [
+                wq.get("question", "")[:60]
+                for wq in assessment_result.get("wrong_questions", [])[:3]
+            ],
+        }
+        records = self.learning_progress.setdefault("topic_assessments", [])
+        records.append(entry)
+        # 滑窗：最多保留 10 条，丢弃最旧
+        if len(records) > 10:
+            self.learning_progress["topic_assessments"] = records[-10:]
+        self._save_learning_progress()
+        logger.info(f"追加专题评估记录: {entry['topic_name']} | {entry['percentage']}%")
+
+    def get_topic_assessments_summary(self) -> str:
+        """返回最近 5 条历史专题评估的格式化摘要，供出题 prompt 注入
+
+        Returns:
+            格式化的历史专题评估摘要字符串；无记录时返回占位文本
+        """
+        records = self.learning_progress.get("topic_assessments", [])
+        if not records:
+            return "（暂无历史专题评估记录）"
+        lines = []
+        for r in records[-5:]:  # 注入最近 5 条，控制 token
+            weak = ", ".join(r.get("weak_areas", [])) or "无"
+            lines.append(
+                f"- {r.get('topic_name', r.get('topic', ''))}"
+                f"({r.get('topic_type', '')}, {r.get('complexity', '')}): "
+                f"{r.get('percentage', 0)}% | 薄弱点: {weak}"
+            )
+        return "\n".join(lines)
+
     def get_learning_recommendations(self) -> List[str]:
         """获取学习建议"""
         focus = self.learning_progress.get('current_focus', {})

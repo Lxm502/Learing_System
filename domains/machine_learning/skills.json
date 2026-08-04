@@ -1,0 +1,246 @@
+{
+  "domain_id": "machine_learning",
+  "domain_name": "机器学习",
+  "domain_icon": "🤖",
+  "goal_template": "系统掌握机器学习核心算法与工程实践，能够独立完成数据建模、模型评估与优化，解决复杂业务问题。",
+  "background_fields": [
+    {
+      "id": "programming_base",
+      "label": "编程基础（如Python）",
+      "default": ""
+    },
+    {
+      "id": "math_base",
+      "label": "数学基础（线性代数/概率论）",
+      "default": ""
+    }
+  ],
+  "skill_tree": {
+    "core_skills": [
+      {
+        "id": "ml_fundamentals",
+        "name": "机器学习基础与范式",
+        "weight": 15,
+        "initial_score": 50
+      },
+      {
+        "id": "model_evaluation",
+        "name": "模型评估与验证",
+        "weight": 20,
+        "initial_score": 100
+      },
+      {
+        "id": "supervised_learning",
+        "name": "经典监督学习算法",
+        "weight": 25,
+        "initial_score": 66
+      },
+      {
+        "id": "unsupervised_learning",
+        "name": "无监督学习与降维",
+        "weight": 15,
+        "initial_score": 50
+      },
+      {
+        "id": "ensemble_advanced",
+        "name": "集成学习与高级模型",
+        "weight": 25,
+        "initial_score": 100
+      }
+    ],
+    "sub_skill_groups": [
+      {
+        "category_name": "基础与范式",
+        "skills": [
+          {
+            "id": "supervised_concept",
+            "name": "监督学习概念",
+            "initial_score": 50
+          },
+          {
+            "id": "unsupervised_concept",
+            "name": "无监督学习概念",
+            "initial_score": 50
+          },
+          {
+            "id": "reinforcement_concept",
+            "name": "强化学习基础",
+            "initial_score": 50
+          }
+        ]
+      },
+      {
+        "category_name": "模型评估",
+        "skills": [
+          {
+            "id": "cross_validation",
+            "name": "交叉验证",
+            "initial_score": 100
+          },
+          {
+            "id": "evaluation_metrics",
+            "name": "评价指标分析",
+            "initial_score": 100
+          },
+          {
+            "id": "overfitting_analysis",
+            "name": "过拟合与欠拟合",
+            "initial_score": 100
+          }
+        ]
+      },
+      {
+        "category_name": "监督算法",
+        "skills": [
+          {
+            "id": "linear_logistic",
+            "name": "线性与逻辑回归",
+            "initial_score": 66
+          },
+          {
+            "id": "svm",
+            "name": "支持向量机",
+            "initial_score": 66
+          },
+          {
+            "id": "decision_tree",
+            "name": "决策树算法",
+            "initial_score": 66
+          }
+        ]
+      },
+      {
+        "category_name": "无监督与降维",
+        "skills": [
+          {
+            "id": "kmeans",
+            "name": "K-Means聚类",
+            "initial_score": 50
+          },
+          {
+            "id": "pca",
+            "name": "PCA降维",
+            "initial_score": 50
+          }
+        ]
+      },
+      {
+        "category_name": "高级模型",
+        "skills": [
+          {
+            "id": "random_forest",
+            "name": "随机森林",
+            "initial_score": 100
+          },
+          {
+            "id": "gbdt",
+            "name": "GBDT与提升树",
+            "initial_score": 100
+          },
+          {
+            "id": "neural_network",
+            "name": "神经网络基础",
+            "initial_score": 100
+          }
+        ]
+      }
+    ]
+  },
+  "phase_definitions": [
+    {
+      "name": "完全新手",
+      "range": [
+        0,
+        25
+      ]
+    },
+    {
+      "name": "入门",
+      "range": [
+        26,
+        50
+      ]
+    },
+    {
+      "name": "进阶",
+      "range": [
+        51,
+        75
+      ]
+    },
+    {
+      "name": "精通",
+      "range": [
+        76,
+        100
+      ]
+    }
+  ],
+  "knowledge_system": {
+    "categories": [
+      {
+        "name": "机器学习基础",
+        "skills": [
+          "监督学习范式",
+          "无监督学习范式",
+          "强化学习基础",
+          "损失函数设计"
+        ]
+      },
+      {
+        "name": "数据与评估",
+        "skills": [
+          "交叉验证技术",
+          "ROC与AUC分析",
+          "过拟合与正则化",
+          "偏差与方差权衡"
+        ]
+      },
+      {
+        "name": "经典监督算法",
+        "skills": [
+          "线性与逻辑回归",
+          "支持向量机",
+          "决策树与ID3",
+          "K近邻算法"
+        ]
+      },
+      {
+        "name": "无监督与降维",
+        "skills": [
+          "K-Means聚类",
+          "层次聚类",
+          "PCA主成分分析",
+          "流形学习基础"
+        ]
+      },
+      {
+        "name": "集成与深度学习",
+        "skills": [
+          "随机森林",
+          "GBDT与XGBoost",
+          "神经网络基础",
+          "激活函数与优化"
+        ]
+      }
+    ]
+  },
+  "learning_resources": [
+    {
+      "type": "documentation",
+      "name": "《统计学习方法》",
+      "description": "李航著，系统讲解机器学习经典算法的数学推导与原理。"
+    },
+    {
+      "type": "course",
+      "name": "吴恩达机器学习课程",
+      "description": "经典的机器学习入门与进阶视频课程，注重直觉与工程实践。"
+    },
+    {
+      "type": "tool",
+      "name": "Scikit-Learn 官方文档",
+      "description": "Python中最常用的机器学习库，提供丰富的算法实现与使用示例。"
+    }
+  ],
+  "learning_path_prompt": "你是一位资深机器学习导师。"
+}

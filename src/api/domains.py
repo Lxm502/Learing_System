@@ -53,7 +53,7 @@ def register_domain_routes(app, domain_manager, domain_generator, learning_profi
         if not success:
             return {"error": "领域不存在"}
 
-        learning_profile.learning_progress = learning_profile._load_learning_progress()
+        learning_profile.reload()
 
         skills_config = domain_manager.skills_config
         return {
@@ -105,7 +105,7 @@ def register_domain_routes(app, domain_manager, domain_generator, learning_profi
                 skip_assessment=skip_assessment
             )
             domain_manager.switch_domain(domain_id)
-            learning_profile.learning_progress = learning_profile._load_learning_progress()
+            learning_profile.reload()
 
             return {
                 "success": True,
@@ -119,7 +119,7 @@ def register_domain_routes(app, domain_manager, domain_generator, learning_profi
             if "领域已存在" in str(e):
                 domain_id = config.get('domain_id')
                 domain_manager.switch_domain(domain_id)
-                learning_profile.learning_progress = learning_profile._load_learning_progress()
+                learning_profile.reload()
                 return {
                     "success": True,
                     "domain_id": domain_id,
@@ -154,6 +154,6 @@ def register_domain_routes(app, domain_manager, domain_generator, learning_profi
             if all_domains:
                 first_domain = all_domains[0]['id']
                 domain_manager.switch_domain(first_domain)
-                learning_profile.learning_progress = learning_profile._load_learning_progress()
+                learning_profile.reload()
         
         return result

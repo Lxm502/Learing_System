@@ -104,10 +104,10 @@ class TestLLMClient:
         client = LLMClient()
 
         c = client._get_client()
-        assert client._client is not None
+        assert client._clients  # 缓存字典非空
 
         await client.close()
-        assert client._client is None
+        assert not client._clients  # 缓存字典被清空
 
     @pytest.mark.asyncio
     async def test_close_idempotent(self):
@@ -117,7 +117,7 @@ class TestLLMClient:
 
         await client.close()
         await client.close()  # 不应抛出异常
-        assert client._client is None
+        assert not client._clients
 
     def test_client_pool_recreate_after_close(self):
         """测试关闭后重新创建连接池"""
@@ -132,4 +132,4 @@ class TestLLMClient:
 
         c2 = client._get_client()
         assert c2 is not c1
-        assert client._client is not None
+        assert client._clients  # 重新创建后缓存字典非空
